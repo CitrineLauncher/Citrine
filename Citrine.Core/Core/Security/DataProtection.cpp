@@ -49,7 +49,7 @@ namespace {
 
 namespace Citrine {
 
-	auto DataProtection::ProtectData(std::span<std::uint8_t const> data, DataProtectionScope scope) noexcept -> ProtectDataResult {
+	auto DataProtection::ProtectData(std::span<std::uint8_t const> data, DataProtectionScope scope) noexcept -> std::expected<DataProtectionBuffer, std::int32_t> {
 
 		using enum DataProtectionScope;
 		auto descriptor = ::NCRYPT_DESCRIPTOR_HANDLE{};
@@ -61,7 +61,7 @@ namespace Citrine {
 		if (!descriptor)
 			return std::unexpected{ NTE_INVALID_HANDLE };
 
-		auto result = ProtectDataResult{ std::in_place };
+		auto result = std::expected<DataProtectionBuffer, std::int32_t>{ std::in_place };
 		auto status = ::NCryptProtectSecret(
 			descriptor,
 			0,
@@ -78,9 +78,9 @@ namespace Citrine {
 		return result;
 	}
 
-	auto DataProtection::UnprotectData(std::span<std::uint8_t const> data) noexcept -> UnprotectDataResult {
+	auto DataProtection::UnprotectData(std::span<std::uint8_t const> data) noexcept -> std::expected<DataProtectionBuffer, std::int32_t> {
 
-		auto result = UnprotectDataResult{ std::in_place };
+		auto result = std::expected<DataProtectionBuffer, std::int32_t>{ std::in_place };
 		auto status = ::NCryptUnprotectSecret(
 			nullptr,
 			0,
