@@ -39,7 +39,7 @@ namespace Citrine {
 		auto await_suspend(std::coroutine_handle<Promise> continuation) -> bool {
 
 			waitHandle.reset(CreateThreadPoolWait());
-			SetCanceller(continuation);
+			SetCanceller(continuation, cancellerRevoker);
 
 			if (state.load(std::memory_order::relaxed) == State::Cancelled)
 				return false;
@@ -102,6 +102,7 @@ namespace Citrine {
 		std::coroutine_handle<> continuationHandle{ nullptr };
 		void* handle{ nullptr };
 		TimeoutDuration timeout{};
+		CancellerRevoker cancellerRevoker;
 	};
 
 	inline auto ResumeOnSignal(void* handle, SignalAwaiter::TimeoutDuration timeout = {}) -> SignalAwaiter {

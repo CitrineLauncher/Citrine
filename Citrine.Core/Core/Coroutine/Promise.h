@@ -114,22 +114,28 @@ namespace Citrine {
 		CancellableAwaiterBase(CancellableAwaiterBase const&) = delete;
 		auto operator=(CancellableAwaiterBase const&) = delete;
 
-		~CancellableAwaiterBase() {
-
-			if (promise) {
-
-				promise->revoke_canceller();
-			}
-			else if (winRTPromise) {
-
-				winRTPromise->revoke_canceller();
-			}
-		}
-
 	protected:
 
+		class CancellerRevoker {
+		public:
+
+			~CancellerRevoker() {
+
+				if (awaiter)
+					awaiter->RevokeCanceller();
+			}
+
+		private:
+
+			friend CancellableAwaiterBase;
+
+			CancellableAwaiterBase* awaiter{ nullptr };
+		};
+
 		template<typename Promise>
-		auto SetCanceller(this auto& self, std::coroutine_handle<Promise> canceller) -> bool {
+		auto SetCanceller(this auto& self, std::coroutine_handle<Promise> canceller, CancellerRevoker& revoker) -> bool {
+
+			revoker.awaiter = &self;
 
 			if constexpr (std::derived_from<Promise, CancellablePromiseBase>) {
 
@@ -146,6 +152,18 @@ namespace Citrine {
 			else {
 
 				return false;
+			}
+		}
+
+		auto RevokeCanceller() -> void {
+
+			if (promise) {
+
+				promise->revoke_canceller();
+			}
+			else if (winRTPromise) {
+
+				winRTPromise->revoke_canceller();
 			}
 		}
 

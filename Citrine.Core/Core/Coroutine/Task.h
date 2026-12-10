@@ -89,7 +89,7 @@ namespace Citrine {
 			template<typename Promise>
 			auto await_suspend(std::coroutine_handle<Promise> continuation) noexcept -> bool {
 
-				this->SetCanceller(continuation);
+				this->SetCanceller(continuation, cancellerRevoker);
 				return this->GetPromise().AwaitSuspend(continuation);
 			}
 
@@ -97,6 +97,10 @@ namespace Citrine {
 
 				return std::move(this->GetPromise()).GetResult();
 			}
+
+		private:
+
+			Awaitable::CancellerRevoker cancellerRevoker;
 		};
 
 		auto operator co_await() && -> Awaitable {
