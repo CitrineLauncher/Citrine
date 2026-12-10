@@ -376,7 +376,8 @@ namespace Citrine {
 
 	File::~File() noexcept {
 
-		Close();
+		if (handle)
+			::CloseHandle(handle);
 	}
 
 	auto ReadFile(std::filesystem::path const& path, std::vector<std::uint8_t>& vec) -> FileOperationResult {
