@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Common.h"
+
 #include "Core/Util/Append.h"
 
 #include <array>
@@ -18,27 +20,27 @@ namespace Citrine {
 			return ValidateInputSize(inSize) ? CalculateOutputSize(inSize) : 0;
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Decode(auto in, auto* out) noexcept -> decltype(out)
 			requires(std::size(in) == 2)
 		{
-			return DecodeTwoBytes<Alphabets...>(in, out);
+			return DecodeTwoBytes<Alphabet>(in, out);
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Decode(auto const* in, std::size_t inSize, auto* out) noexcept -> decltype(out) {
 
-			return ValidateInputSize(inSize) ? DecodeBytes<Alphabets...>(in, inSize, out) : nullptr;
+			return ValidateInputSize(inSize) ? DecodeBytes<Alphabet>(in, inSize, out) : nullptr;
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Decode(auto const* in, std::size_t inSize, std::vector<std::uint8_t>& output) -> bool {
 
 			output.clear();
-			return Decode<Alphabets...>(in, inSize, AppendTo(output));
+			return Decode<Alphabet>(in, inSize, AppendTo(output));
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Decode(auto const* in, std::size_t inSize, AppendTo<std::vector<std::uint8_t>> output) -> bool {
 
 			if (!ValidateInputSize(inSize))
@@ -48,7 +50,7 @@ namespace Citrine {
 			auto const newSize = oldSize + CalculateOutputSize(inSize);
 
 			output->resize(newSize);
-			if (!DecodeBytes<Alphabets...>(in, inSize, output->data() + oldSize)) {
+			if (!DecodeBytes<Alphabet>(in, inSize, output->data() + oldSize)) {
 
 				output->resize(oldSize);
 				return false;
@@ -56,14 +58,14 @@ namespace Citrine {
 			return true;
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Decode(auto const* in, std::size_t inSize, std::string& output) -> bool {
 
 			output.clear();
-			return Decode<Alphabets...>(in, inSize, AppendTo(output));
+			return Decode<Alphabet>(in, inSize, AppendTo(output));
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Decode(auto const* in, std::size_t inSize, AppendTo<std::string> output) -> bool {
 
 			if (!ValidateInputSize(inSize))
@@ -74,27 +76,27 @@ namespace Citrine {
 
 			output->resize_and_overwrite(newSize, [&](char* data, std::size_t size) {
 
-				return DecodeBytes<Alphabets...>(in, inSize, data + oldSize) ? size : oldSize;
+				return DecodeBytes<Alphabet>(in, inSize, data + oldSize) ? size : oldSize;
 			});
 			return output->size() > oldSize || inSize == 0;
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Validate(auto in) noexcept -> bool
 			requires(std::size(in) == 2)
 		{
-			return ValidateTwoBytes<Alphabets...>(in);
+			return ValidateTwoBytes<Alphabet>(in);
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Validate(auto const* in, std::size_t inSize) noexcept -> bool {
 
-			return ValidateInputSize(inSize) && ValidateBytes<Alphabets...>(in, inSize);
+			return ValidateInputSize(inSize) && ValidateBytes<Alphabet>(in, inSize);
 		}
 
 	private:
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets> requires (sizeof...(Alphabets) >= 1)
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto DecodeTable0 = [] static {
 
 			auto decodeTable = std::array<std::uint16_t, 256>{};
@@ -104,12 +106,14 @@ namespace Citrine {
 				auto value = static_cast<std::uint16_t>(static_cast<std::uint16_t>(i) << 12);
 				if constexpr (std::endian::native == std::endian::little)
 					value = std::byteswap(value);
-				((decodeTable[Alphabets[i]] = value), ...);
+
+				for (auto ch : Alphabet[i])
+					decodeTable[ch] = value;
 			}
 			return decodeTable;
 		}();
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets> requires (sizeof...(Alphabets) >= 1)
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto DecodeTable1 = [] static {
 
 			auto decodeTable = std::array<std::uint16_t, 256>{};
@@ -119,7 +123,9 @@ namespace Citrine {
 				auto value = static_cast<std::uint16_t>(static_cast<std::uint16_t>(i) << 8);
 				if constexpr (std::endian::native == std::endian::little)
 					value = std::byteswap(value);
-				((decodeTable[Alphabets[i]] = value), ...);
+
+				for (auto ch : Alphabet[i])
+					decodeTable[ch] = value;
 			}
 			return decodeTable;
 		}();
@@ -147,17 +153,17 @@ namespace Citrine {
 			return (inSize & 1) == 0;
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto ValidateTwoBytes(auto in) noexcept -> bool {
 
 			auto a = std::bit_cast<std::uint8_t>(in[0]);
 			auto b = std::bit_cast<std::uint8_t>(in[1]);
 
-			auto decoded = std::bit_cast<Decoded<1>, std::uint16_t>(DecodeTable0<Alphabets...>[a] | DecodeTable1<Alphabets...>[b]);
+			auto decoded = std::bit_cast<Decoded<1>, std::uint16_t>(DecodeTable0<Alphabet>[a] | DecodeTable1<Alphabet>[b]);
 			return bool{ decoded };
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto ValidateBytes(auto const* in, std::size_t inSize) noexcept -> bool {
 
 			for (auto const end = in + inSize; in < end;) {
@@ -166,7 +172,7 @@ namespace Citrine {
 				auto b = std::bit_cast<std::uint8_t>(in[1]);
 				in += 2;
 
-				auto decoded = std::bit_cast<Decoded<1>, std::uint16_t>(DecodeTable0<Alphabets...>[a] | DecodeTable1<Alphabets...>[b]);
+				auto decoded = std::bit_cast<Decoded<1>, std::uint16_t>(DecodeTable0<Alphabet>[a] | DecodeTable1<Alphabet>[b]);
 				if (!decoded) return false;
 			}
 			return true;
@@ -177,17 +183,17 @@ namespace Citrine {
 			return inSize >> 1;
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto DecodeTwoBytes(auto in, auto* out) noexcept -> decltype(out) {
 
 			auto a = std::bit_cast<std::uint8_t>(in[0]);
 			auto b = std::bit_cast<std::uint8_t>(in[1]);
 
-			auto decoded = std::bit_cast<Decoded<1>, std::uint16_t>(DecodeTable0<Alphabets...>[a] | DecodeTable1<Alphabets...>[b]);
+			auto decoded = std::bit_cast<Decoded<1>, std::uint16_t>(DecodeTable0<Alphabet>[a] | DecodeTable1<Alphabet>[b]);
 			return decoded ? decoded.Copy(out) : nullptr;
 		}
 
-		template<std::array<std::uint8_t, 16> const&... Alphabets>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto DecodeBytes(auto const* in, std::size_t inSize, auto* out) noexcept -> decltype(out) {
 
 			for (auto const end = in + inSize; in < end;) {
@@ -196,7 +202,7 @@ namespace Citrine {
 				auto b = std::bit_cast<std::uint8_t>(in[1]);
 				in += 2;
 
-				auto decoded = std::bit_cast<Decoded<1>, std::uint16_t>(DecodeTable0<Alphabets...>[a] | DecodeTable1<Alphabets...>[b]);
+				auto decoded = std::bit_cast<Decoded<1>, std::uint16_t>(DecodeTable0<Alphabet>[a] | DecodeTable1<Alphabet>[b]);
 				if (!decoded) return nullptr;
 				out = decoded.Copy(out);
 			}

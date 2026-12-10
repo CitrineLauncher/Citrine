@@ -10,20 +10,21 @@ namespace Citrine {
 	class Base32 {
 	public:
 
-		static constexpr auto UpperAlphabet = std::array<std::uint8_t, 32>{
+		static constexpr auto UpperAlphabet = CodecAlphabet<32>{
 
 			'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',
 			'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',
 			'Q', 'R', 'S', 'T', 'U', 'V', 'W', 'X',
 			'Y', 'Z', '2', '3', '4', '5', '6', '7',
 		};
-		static constexpr auto LowerAlphabet = std::array<std::uint8_t, 32>{
+		static constexpr auto LowerAlphabet = CodecAlphabet<32>{
 
 			'a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',
 			'i', 'j', 'k', 'l', 'm', 'n', 'o', 'p',
 			'q', 'r', 's', 't', 'u', 'v', 'w', 'x',
 			'y', 'z', '2', '3', '4', '5', '6', '7'
 		};
+		static constexpr auto Alphabet = UpperAlphabet | LowerAlphabet;
 		static constexpr auto PaddingChar = std::uint8_t{ '=' };
 
 		static constexpr auto EncodedSize(std::size_t inSize) noexcept -> std::size_t {
@@ -76,47 +77,25 @@ namespace Citrine {
 		}
 
 		template<typename Output>
-		static constexpr auto DecodeUpper(std::span<std::uint8_t const> input, Output&& output) noexcept(std::is_pointer_v<Output>) -> auto {
+		static constexpr auto Decode(std::span<std::uint8_t const> input, Output&& output) noexcept(std::is_pointer_v<Output>) -> auto {
 
-			return Base32Decoder::Decode<UpperAlphabet, PaddingChar>(input.data(), input.size(), std::forward<Output>(output));
+			return Base32Decoder::Decode<Alphabet, PaddingChar>(input.data(), input.size(), std::forward<Output>(output));
 		}
 
 		template<typename Output>
-		static constexpr auto DecodeUpper(std::string_view input, Output&& output) noexcept(std::is_pointer_v<Output>) -> auto {
+		static constexpr auto Decode(std::string_view input, Output&& output) noexcept(std::is_pointer_v<Output>) -> auto {
 
-			return Base32Decoder::Decode<UpperAlphabet, PaddingChar>(input.data(), input.size(), std::forward<Output>(output));
+			return Base32Decoder::Decode<Alphabet, PaddingChar>(input.data(), input.size(), std::forward<Output>(output));
 		}
 
-		template<typename Output>
-		static constexpr auto DecodeLower(std::span<std::uint8_t const> input, Output&& output) noexcept(std::is_pointer_v<Output>) -> auto {
+		static constexpr auto Validate(std::span<std::uint8_t const> input) noexcept -> bool {
 
-			return Base32Decoder::Decode<LowerAlphabet, PaddingChar>(input.data(), input.size(), std::forward<Output>(output));
+			return Base32Decoder::Validate<Alphabet, PaddingChar>(input.data(), input.size());
 		}
 
-		template<typename Output>
-		static constexpr auto DecodeLower(std::string_view input, Output&& output) noexcept(std::is_pointer_v<Output>) -> auto {
+		static constexpr auto Validate(std::string_view input) noexcept -> bool {
 
-			return Base32Decoder::Decode<LowerAlphabet, PaddingChar>(input.data(), input.size(), std::forward<Output>(output));
-		}
-
-		static constexpr auto ValidateUpper(std::span<std::uint8_t const> input) noexcept -> bool {
-
-			return Base32Decoder::Validate<UpperAlphabet, PaddingChar>(input.data(), input.size());
-		}
-
-		static constexpr auto ValidateUpper(std::string_view input) noexcept -> bool {
-
-			return Base32Decoder::Validate<UpperAlphabet, PaddingChar>(input.data(), input.size());
-		}
-
-		static constexpr auto ValidateLower(std::span<std::uint8_t const> input) noexcept -> bool {
-
-			return Base32Decoder::Validate<LowerAlphabet, PaddingChar>(input.data(), input.size());
-		}
-
-		static constexpr auto ValidateLower(std::string_view input) noexcept -> bool {
-
-			return Base32Decoder::Validate<LowerAlphabet, PaddingChar>(input.data(), input.size());
+			return Base32Decoder::Validate<Alphabet, PaddingChar>(input.data(), input.size());
 		}
 	};
 }

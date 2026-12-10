@@ -10,7 +10,7 @@ namespace Citrine {
 	class Base64 {
 	public:
 
-		static constexpr auto Alphabet = std::array<std::uint8_t, 64>{
+		static constexpr auto Alphabet = CodecAlphabet<64>{
 
 			'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H',
 			'I', 'J', 'K', 'L', 'M', 'N', 'O', 'P',

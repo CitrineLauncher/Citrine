@@ -10,8 +10,9 @@ namespace Citrine {
 	class Base16 {
 	public:
 
-		static constexpr auto UpperAlphabet = std::array<std::uint8_t, 16>{ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
-		static constexpr auto LowerAlphabet = std::array<std::uint8_t, 16>{ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
+		static constexpr auto UpperAlphabet = CodecAlphabet<16>{ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'A', 'B', 'C', 'D', 'E', 'F' };
+		static constexpr auto LowerAlphabet = CodecAlphabet<16>{ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'a', 'b', 'c', 'd', 'e', 'f' };
+		static constexpr auto Alphabet = UpperAlphabet | LowerAlphabet;
 
 		static constexpr auto EncodedSize(std::size_t inSize) noexcept -> std::size_t {
 
@@ -82,35 +83,35 @@ namespace Citrine {
 		template<typename T>
 		static constexpr auto Decode(std::array<T, 2> in, auto* out) noexcept -> decltype(out) {
 
-			return Base16Decoder::Decode<UpperAlphabet, LowerAlphabet>(in, out);
+			return Base16Decoder::Decode<Alphabet>(in, out);
 		}
 
 		template<typename Output>
 		static constexpr auto Decode(std::span<std::uint8_t const> input, Output&& output) noexcept(std::is_pointer_v<Output>) -> auto {
 
-			return Base16Decoder::Decode<UpperAlphabet, LowerAlphabet>(input.data(), input.size(), std::forward<Output>(output));
+			return Base16Decoder::Decode<Alphabet>(input.data(), input.size(), std::forward<Output>(output));
 		}
 
 		template<typename Output>
 		static constexpr auto Decode(std::string_view input, Output&& output) noexcept(std::is_pointer_v<Output>) -> auto {
 
-			return Base16Decoder::Decode<UpperAlphabet, LowerAlphabet>(input.data(), input.size(), std::forward<Output>(output));
+			return Base16Decoder::Decode<Alphabet>(input.data(), input.size(), std::forward<Output>(output));
 		}
 
 		template<typename T>
 		static constexpr auto Validate(std::array<T, 2> in) noexcept -> bool {
 
-			return Base16Decoder::Validate<UpperAlphabet, LowerAlphabet>(in);
+			return Base16Decoder::Validate<Alphabet>(in);
 		}
 
 		static constexpr auto Validate(std::span<std::uint8_t const> input) noexcept -> bool {
 
-			return Base16Decoder::Validate<UpperAlphabet, LowerAlphabet>(input.data(), input.size());
+			return Base16Decoder::Validate<Alphabet>(input.data(), input.size());
 		}
 
 		static constexpr auto Validate(std::string_view input) noexcept -> bool {
 
-			return Base16Decoder::Validate<UpperAlphabet, LowerAlphabet>(input.data(), input.size());
+			return Base16Decoder::Validate<Alphabet>(input.data(), input.size());
 		}
 	};
 }

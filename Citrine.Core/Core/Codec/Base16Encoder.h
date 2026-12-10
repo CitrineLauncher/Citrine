@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Common.h"
+
 #include "Core/Util/Append.h"
 
 #include <array>
@@ -18,27 +20,27 @@ namespace Citrine {
 			return CalculateOutputSize(inSize);
 		}
 
-		template<std::array<std::uint8_t, 16> const& Alphabet>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Encode(auto in, auto* out) noexcept -> decltype(out)
 			requires(std::size(in) == 1)
 		{
 			return EncodeOneByte<Alphabet>(in, out);
 		}
 
-		template<std::array<std::uint8_t, 16> const& Alphabet>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Encode(auto const* in, std::size_t inSize, auto* out) noexcept -> decltype(out) {
 
 			return EncodeBytes<Alphabet>(in, inSize, out);
 		}
 
-		template<std::array<std::uint8_t, 16> const& Alphabet>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Encode(auto const* in, std::size_t inSize, std::vector<std::uint8_t>& output) -> void {
 
 			output.clear();
 			Encode<Alphabet>(in, inSize, AppendTo(output));
 		}
 
-		template<std::array<std::uint8_t, 16> const& Alphabet>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Encode(auto const* in, std::size_t inSize, AppendTo<std::vector<std::uint8_t>> output) -> void {
 
 			auto const oldSize = output->size();
@@ -48,14 +50,14 @@ namespace Citrine {
 			EncodeBytes<Alphabet>(in, inSize, output->data() + oldSize);
 		}
 
-		template<std::array<std::uint8_t, 16> const& Alphabet>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Encode(auto const* in, std::size_t inSize, std::string& output) -> void {
 
 			output.clear();
 			Encode<Alphabet>(in, inSize, AppendTo(output));
 		}
 
-		template<std::array<std::uint8_t, 16> const& Alphabet>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto Encode(auto const* in, std::size_t inSize, AppendTo<std::string> output) -> void {
 
 			auto const oldSize = output->size();
@@ -70,7 +72,7 @@ namespace Citrine {
 
 	private:
 
-		template<std::array<std::uint8_t, 16> const& Alphabet>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto EncodeTable0 = [] static {
 
 			auto encodeTable = std::array<std::uint16_t, 256>{};
@@ -102,7 +104,7 @@ namespace Citrine {
 			return inSize << 1;
 		}
 
-		template<std::array<std::uint8_t, 16> const& Alphabet>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto EncodeOneByte(auto in, auto* out) noexcept -> decltype(out) {
 
 			auto a = std::bit_cast<std::uint8_t>(in[0]);
@@ -111,7 +113,7 @@ namespace Citrine {
 			return encoded.Copy(out);
 		}
 
-		template<std::array<std::uint8_t, 16> const& Alphabet>
+		template<IsCodecAlphabet<16> auto const& Alphabet>
 		static constexpr auto EncodeBytes(auto const* in, std::size_t inSize, auto* out) noexcept -> decltype(out) {
 
 			for (auto const end = in + inSize; in < end;) {

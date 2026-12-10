@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Common.h"
+
 #include "Core/Util/Append.h"
 
 #include <array>
@@ -25,7 +27,7 @@ namespace Citrine {
 			return CalculateOutputSize(inSize);
 		}
 
-		template<std::array<std::uint8_t, 32> const& Alphabet, std::uint8_t... PaddingChar>
+		template<IsCodecAlphabet<32> auto const& Alphabet, std::uint8_t... PaddingChar>
 			requires (sizeof...(PaddingChar) <= 1)
 		static constexpr auto Decode(auto const* in, std::size_t inSize, auto* out) noexcept -> decltype(out) {
 
@@ -37,7 +39,7 @@ namespace Citrine {
 			return DecodeBytes<Alphabet>(in, inSize, out);
 		}
 
-		template<std::array<std::uint8_t, 32> const& Alphabet, std::uint8_t... PaddingChar>
+		template<IsCodecAlphabet<32> auto const& Alphabet, std::uint8_t... PaddingChar>
 			requires (sizeof...(PaddingChar) <= 1)
 		static constexpr auto Decode(auto const* in, std::size_t inSize, std::vector<std::uint8_t>& output) -> bool {
 
@@ -45,7 +47,7 @@ namespace Citrine {
 			return Decode<Alphabet, PaddingChar...>(in, inSize, AppendTo(output));
 		}
 
-		template<std::array<std::uint8_t, 32> const& Alphabet, std::uint8_t... PaddingChar>
+		template<IsCodecAlphabet<32> auto const& Alphabet, std::uint8_t... PaddingChar>
 			requires (sizeof...(PaddingChar) <= 1)
 		static constexpr auto Decode(auto const* in, std::size_t inSize, AppendTo<std::vector<std::uint8_t>> output) -> bool {
 
@@ -67,7 +69,7 @@ namespace Citrine {
 			return true;
 		}
 
-		template<std::array<std::uint8_t, 32> const& Alphabet, std::uint8_t... PaddingChar>
+		template<IsCodecAlphabet<32> auto const& Alphabet, std::uint8_t... PaddingChar>
 			requires (sizeof...(PaddingChar) <= 1)
 		static constexpr auto Decode(auto const* in, std::size_t inSize, std::string& output) -> bool {
 
@@ -75,7 +77,7 @@ namespace Citrine {
 			return Decode<Alphabet, PaddingChar...>(in, inSize, AppendTo(output));
 		}
 
-		template<std::array<std::uint8_t, 32> const& Alphabet, std::uint8_t... PaddingChar>
+		template<IsCodecAlphabet<32> auto const& Alphabet, std::uint8_t... PaddingChar>
 			requires (sizeof...(PaddingChar) <= 1)
 		static constexpr auto Decode(auto const* in, std::size_t inSize, AppendTo<std::string> output) -> bool {
 
@@ -95,7 +97,7 @@ namespace Citrine {
 			return output->size() > oldSize || inSize == 0;
 		}
 
-		template<std::array<std::uint8_t, 32> const& Alphabet, std::uint8_t... PaddingChar>
+		template<IsCodecAlphabet<32> auto const& Alphabet, std::uint8_t... PaddingChar>
 			requires (sizeof...(PaddingChar) <= 1)
 		static constexpr auto Validate(auto const* in, std::size_t inSize) noexcept -> bool {
 
@@ -110,7 +112,7 @@ namespace Citrine {
 
 	private:
 
-		template<std::array<std::uint8_t, 32> const& Alphabet>
+		template<IsCodecAlphabet<32> auto const& Alphabet>
 		static constexpr auto DecodeTable0 = [] {
 
 			auto decodeTable = std::array<std::uint64_t, 256>{};
@@ -125,7 +127,7 @@ namespace Citrine {
 			return decodeTable;
 		}();
 
-		template<std::array<std::uint8_t, 32> const& Alphabet>
+		template<IsCodecAlphabet<32> auto const& Alphabet>
 		static constexpr auto DecodeTable1 = [] {
 
 			auto decodeTable = std::array<std::uint64_t, 256>{};
@@ -140,7 +142,7 @@ namespace Citrine {
 			return decodeTable;
 		}();
 
-		template<std::array<std::uint8_t, 32> const& Alphabet>
+		template<IsCodecAlphabet<32> auto const& Alphabet>
 		static constexpr auto DecodeTable2 = [] {
 
 			auto decodeTable = std::array<std::uint64_t, 256>{};
@@ -155,7 +157,7 @@ namespace Citrine {
 			return decodeTable;
 		}();
 
-		template<std::array<std::uint8_t, 32> const& Alphabet>
+		template<IsCodecAlphabet<32> auto const& Alphabet>
 		static constexpr auto DecodeTable3 = [] {
 
 			auto decodeTable = std::array<std::uint64_t, 256>{};
@@ -170,7 +172,7 @@ namespace Citrine {
 			return decodeTable;
 		}();
 
-		template<std::array<std::uint8_t, 32> const& Alphabet>
+		template<IsCodecAlphabet<32> auto const& Alphabet>
 		static constexpr auto DecodeTable4 = [] {
 
 			auto decodeTable = std::array<std::uint64_t, 256>{};
@@ -185,7 +187,7 @@ namespace Citrine {
 			return decodeTable;
 		}();
 
-		template<std::array<std::uint8_t, 32> const& Alphabet>
+		template<IsCodecAlphabet<32> auto const& Alphabet>
 		static constexpr auto DecodeTable5 = [] {
 
 			auto decodeTable = std::array<std::uint64_t, 256>{};
@@ -200,7 +202,7 @@ namespace Citrine {
 			return decodeTable;
 		}();
 
-		template<std::array<std::uint8_t, 32> const& Alphabet>
+		template<IsCodecAlphabet<32> auto const& Alphabet>
 		static constexpr auto DecodeTable6 = [] {
 
 			auto decodeTable = std::array<std::uint64_t, 256>{};
@@ -210,12 +212,14 @@ namespace Citrine {
 				auto value = static_cast<std::uint64_t>(i) << 29;
 				if constexpr (std::endian::native == std::endian::little)
 					value = std::byteswap(value);
-				decodeTable[Alphabet[i]] = value;
+
+				for (auto ch : Alphabet[i])
+					decodeTable[ch] = value;
 			}
 			return decodeTable;
 		}();
 
-		template<std::array<std::uint8_t, 32> const& Alphabet>
+		template<IsCodecAlphabet<32> auto const& Alphabet>
 		static constexpr auto DecodeTable7 = [] {
 
 			auto decodeTable = std::array<std::uint64_t, 256>{};
@@ -225,7 +229,9 @@ namespace Citrine {
 				auto value = static_cast<std::uint64_t>(i) << 24;
 				if constexpr (std::endian::native == std::endian::little)
 					value = std::byteswap(value);
-				decodeTable[Alphabet[i]] = value;
+
+				for (auto ch : Alphabet[i])
+					decodeTable[ch] = value;
 			}
 			return decodeTable;
 		}();
@@ -284,7 +290,7 @@ namespace Citrine {
 			return ((0b10110101 >> (inSize % 8)) & 1) != 0;
 		}
 
-		template<std::array<std::uint8_t, 32> const& Alphabet>
+		template<IsCodecAlphabet<32> auto const& Alphabet>
 		static constexpr auto ValidateBytes(auto const* in, std::size_t inSize) noexcept -> bool {
 
 			auto const octuples = inSize / 8;
@@ -359,7 +365,7 @@ namespace Citrine {
 			return (inSize * 5) / 8;
 		}
 
-		template<std::array<std::uint8_t, 32> const& Alphabet>
+		template<IsCodecAlphabet<32> auto const& Alphabet>
 		static constexpr auto DecodeBytes(auto const* in, std::size_t inSize, auto* out) noexcept -> decltype(out) {
 
 			if (inSize == 0) return out;
