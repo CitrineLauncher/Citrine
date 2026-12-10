@@ -13,6 +13,7 @@ namespace Citrine {
 
 	enum struct DataProtectionScope {
 
+		Unknown,
 		CurrentUser,
 		LocalMachine
 	};
