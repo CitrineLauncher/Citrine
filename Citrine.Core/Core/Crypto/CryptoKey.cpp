@@ -126,6 +126,7 @@ namespace Citrine {
 
     CryptoKey::~CryptoKey() noexcept {
 
-        Close();
+        if (handle)
+            ::NCryptFreeObject(handle);
     }
 }
