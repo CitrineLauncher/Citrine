@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <concepts>
 
 namespace Citrine {
 
@@ -20,7 +21,8 @@ namespace Citrine {
             , mySize(str.size())
         {}
 
-        constexpr BasicStringParameter(auto const& str)
+        template<std::convertible_to<std::basic_string_view<CharT>> T>
+        constexpr BasicStringParameter(T const& str)
 
             : BasicStringParameter(std::basic_string_view<CharT>{ str })
         {}
