@@ -193,6 +193,8 @@
     <ClInclude Include="Core\Coroutine\Task.h" />
     <ClInclude Include="Core\Coroutine\TaskPromise.h" />
     <ClInclude Include="Core\Coroutine\Traits.h" />
+    <ClInclude Include="Core\Crypto\CryptoKey.h" />
+    <ClInclude Include="Core\Crypto\CryptoKeyStore.h" />
     <ClInclude Include="Core\Environment\EnvironmentVariable.h" />
     <ClInclude Include="Core\IO\Buffer.h" />
     <ClInclude Include="Core\IO\File.h" />
@@ -298,6 +300,8 @@
     <ClCompile Include="Core\Codec\UrlCodec.cpp" />
     <ClCompile Include="Core\Coroutine\SignalAwaiter.cpp" />
     <ClCompile Include="Core\Coroutine\TaskPromise.cpp" />
+    <ClCompile Include="Core\Crypto\CryptoKey.cpp" />
+    <ClCompile Include="Core\Crypto\CryptoKeyStore.cpp" />
     <ClCompile Include="Core\IO\Buffer.cpp" />
     <ClCompile Include="Core\IO\File.cpp" />
     <ClCompile Include="Core\IO\WinRTFileStream.cpp" />

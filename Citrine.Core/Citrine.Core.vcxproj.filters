@@ -402,6 +402,12 @@
     <ClInclude Include="Core\Codec\Common.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Core\Crypto\CryptoKeyStore.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
+    <ClInclude Include="Core\Crypto\CryptoKey.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -525,6 +531,12 @@
       <Filter>Source Files</Filter>
     </ClCompile>
     <ClCompile Include="Windows\PE\PEFileVersion.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Crypto\CryptoKeyStore.cpp">
+      <Filter>Source Files</Filter>
+    </ClCompile>
+    <ClCompile Include="Core\Crypto\CryptoKey.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
