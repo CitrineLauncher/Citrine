@@ -176,6 +176,7 @@
     <ClInclude Include="Core\Codec\Base64Decoder.h" />
     <ClInclude Include="Core\Codec\Base64Encoder.h" />
     <ClInclude Include="Core\Codec\Base64Url.h" />
+    <ClInclude Include="Core\Codec\Common.h" />
     <ClInclude Include="Core\Codec\UrlCodec.h" />
     <ClInclude Include="Core\Compression\Zip\ZipCentralDirectoryFileHeader.h" />
     <ClInclude Include="Core\Compression\Zip\ZipCompressionMethod.h" />

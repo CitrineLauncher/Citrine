@@ -399,6 +399,9 @@
     <ClInclude Include="Core\Environment\EnvironmentVariable.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Core\Codec\Common.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
