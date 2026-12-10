@@ -3,10 +3,18 @@
 #include "ApplicationMutex.h"
 #include "App.xaml.h"
 
+#include "Core/Util/Scope.h"
 #include "Core/Unicode/Utf.h"
+#include "Core/Coroutine/FireAndForget.h"
 #include "Services/ServiceActionRunner.h"
+#include "Windows/Shell.h"
 
 #include <span>
+
+#include <wil/stl.h>
+#include <wil/token_helpers.h>
+#include <wil/resource.h>
+#include <wil/win32_helpers.h>
 
 using namespace Citrine;
 using winrt::Citrine::implementation::App;
@@ -23,12 +31,27 @@ auto __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) -> int {
     if (args.size() == 3 && std::wstring_view{ args[1] } == L"RunServiceAction") {
 
         winrt::init_apartment(winrt::apartment_type::multi_threaded);
-        ServiceActionRunner::ExecuteAction(ToUtf8(args[2]));
 
+        ServiceActionRunner::ExecuteAction(ToUtf8(args[2]));
         std::quick_exit(0);
     }
 
-    winrt::init_apartment(winrt::apartment_type::single_threaded);
+    if (wil::get_token_information<::TOKEN_ELEVATION_TYPE>(::GetCurrentProcessToken()) == ::TokenElevationTypeFull) {
+
+        winrt::init_apartment(winrt::apartment_type::multi_threaded);
+
+        auto completedEvent = wil::shared_event{};
+        completedEvent.create();
+
+        [completedEvent](this auto self) -> FireAndForget {
+
+            co_await Windows::Shell::ExecuteViaExplorerAsync(wil::GetModuleFileNameW<std::wstring>());
+            completedEvent.SetEvent();
+        }();
+
+        ::WaitForSingleObject(completedEvent.get(), 15000);
+        std::quick_exit(0);
+    }
 
     auto mutex = ApplicationMutex{ App::MutexName };
     if (!mutex) {
@@ -40,9 +63,12 @@ auto __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) -> int {
     if (!mutex.IsLocked()) {
 
         auto redirectEventId = ::RegisterWindowMessageW(App::RedirectEventName);
-        PostMessageW(HWND_BROADCAST, redirectEventId, 0, 0);
+        ::PostMessageW(HWND_BROADCAST, redirectEventId, 0, 0);
     }
     else {
+
+        winrt::init_apartment(winrt::apartment_type::single_threaded);
+        auto uninitApartment = ScopeExit{ [] { winrt::uninit_apartment(); } };
 
         winrt::XamlOptionalChanges::EnableChange(winrt::XamlChangeId::IconNoGridOptimization);
         winrt::XamlOptionalChanges::EnableChange(winrt::XamlChangeId::OptimizeApplyStyles);
