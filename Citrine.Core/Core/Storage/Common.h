@@ -39,6 +39,7 @@ namespace Citrine {
 		}
 
 		StorageError Error{};
+		std::int32_t ExtendedErrorCode{};
 	};
 }
 
