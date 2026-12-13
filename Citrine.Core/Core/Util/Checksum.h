@@ -114,7 +114,9 @@ namespace Citrine {
 		value_type Data[Size];
 	};
 
-	using SHA1Sum = BasicChecksum<"SHA-1", 20>;
+	using Sha1Sum = BasicChecksum<"SHA-1", 20>;
+	using Sha256Sum = BasicChecksum<"SHA-256", 32>;
+	using Sha512Sum = BasicChecksum<"SHA-512", 64>;
 
 	struct ChecksumParser {
 
