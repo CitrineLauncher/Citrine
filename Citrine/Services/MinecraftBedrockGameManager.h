@@ -67,7 +67,7 @@ namespace Citrine {
 		MinecraftBedrockGameManagerSettings(MinecraftBedrockGameManagerSettings const&) = delete;
 		auto operator=(MinecraftBedrockGameManagerSettings const&) = delete;
 
-		auto Open(std::filesystem::path const& path) -> bool;
+		auto Open(std::filesystem::path const& path) -> StorageOperationResult;
 		auto Close() -> void;
 
 		auto Load() -> StorageOperationResult;

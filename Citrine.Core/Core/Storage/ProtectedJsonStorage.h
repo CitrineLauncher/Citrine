@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common.h"
+#include "StorageBase.h"
 
 #include "Core/IO/File.h"
 #include "Core/Security/DataProtection.h"
@@ -13,10 +14,10 @@
 
 namespace Citrine {
 
-	class ProtectedJsonStorageBase {
+	class ProtectedJsonStorageBase : StorageBase {
 	public:
 
-		auto Open(std::filesystem::path const& path, DataProtectionScope scope) -> bool;
+		auto Open(std::filesystem::path const& path, DataProtectionScope scope) -> StorageOperationResult;
 		auto IsOpen() const noexcept -> bool;
 		explicit operator bool() const noexcept;
 		auto Close() noexcept -> void;
@@ -24,10 +25,51 @@ namespace Citrine {
 	protected:
 
 		ProtectedJsonStorageBase() noexcept = default;
-		ProtectedJsonStorageBase(std::filesystem::path const& path, DataProtectionScope scope);
 
 		ProtectedJsonStorageBase(ProtectedJsonStorageBase const&) = delete;
 		auto operator=(ProtectedJsonStorageBase const&) = delete;
+
+		using Base = ProtectedJsonStorageBase;
+
+		class ParseAction : public ActionBase<ParseAction> {
+		public:
+
+			using ActionBase::ActionBase;
+
+			template<typename T>
+			auto Execute(T& obj, std::string_view json) const -> glz::error_ctx {
+
+				return glz::read<glz::opts{ .null_terminated = false, .error_on_unknown_keys = false }>(obj, json);
+			}
+		};
+
+		class SerializeAction : public ActionBase<SerializeAction> {
+		public:
+
+			using ActionBase::ActionBase;
+
+			template<typename T>
+			auto Execute(T const& obj, std::string& json) const -> glz::error_ctx {
+
+				return glz::write<glz::opts{}>(obj, json);
+			}
+		};
+
+		class ClearAction : public ActionBase<ClearAction> {
+		public:
+
+			using ActionBase::ActionBase;
+
+			template<typename T>
+			auto Execute(T& obj) const -> void {
+
+				obj = {};
+			}
+		};
+
+		auto Load(ParseAction parseAction) -> StorageOperationResult;
+		auto Save(SerializeAction serializeAction) -> StorageOperationResult;
+		auto Clear(ClearAction clearAction) -> StorageOperationResult;
 
 		File file;
 		DataProtectionScope protectionScope{};
@@ -37,58 +79,21 @@ namespace Citrine {
 	class ProtectedJsonStorage : public ProtectedJsonStorageBase {
 	public:
 
+		using Base::Base;
+
 		auto Load() -> StorageOperationResult {
 
-			if (!file)
-				return { StorageError::NotOpen };
-
-			auto blob = std::string{};
-			file.SeekToBegin();
-			if (!file.ReadToEnd(blob))
-				return { StorageError::ReadingFailed };
-
-			auto json = DataProtection::UnprotectData({ reinterpret_cast<std::uint8_t const*>(blob.data()), blob.size() });
-			if (!json)
-				return { StorageError::DecryptionFailed };
-
-			if (auto ec = glz::read<glz::opts{ .error_on_unknown_keys = false, .null_terminated = false }>(obj, json))
-				return { StorageError::DeserializationFailed };
-
-			return {};
+			return Base::Load(obj);
 		}
 
 		auto Save() -> StorageOperationResult {
 
-			if (!file)
-				return { StorageError::NotOpen };
-
-			auto json = std::string{};
-			if (auto ec = glz::write<glz::opts{}>(obj, json))
-				return { StorageError::SerializationFailed };
-
-			auto blob = DataProtection::ProtectData({ reinterpret_cast<std::uint8_t const*>(json.data()), json.size() }, protectionScope);
-			if (!blob)
-				return { StorageError::EncryptionFailed };
-
-			file.SeekToBegin();
-			if (!file.Write(blob) || !file.Truncate())
-				return { StorageError::WritingFailed };
-
-			return {};
+			return Base::Save(obj);
 		}
 
 		auto Clear() -> StorageOperationResult {
 
-			if (!file)
-				return { StorageError::NotOpen };
-
-			obj = {};
-
-			file.SeekToBegin();
-			if (!file.Truncate())
-				return { StorageError::WritingFailed };
-
-			return {};
+			return Base::Clear(obj);
 		}
 
 		template<typename Self>

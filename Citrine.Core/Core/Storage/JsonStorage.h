@@ -1,6 +1,7 @@
 #pragma once
 
 #include "Common.h"
+#include "StorageBase.h"
 
 #include "Core/IO/File.h"
 
@@ -12,12 +13,12 @@
 
 namespace Citrine {
 
-	class JsonStorageBase {
+	class JsonStorageBase : StorageBase {
 	public:
 
 		using OperationCallback = std::move_only_function<auto(StorageOperationResult, std::string const&) -> void>;
 
-		auto Open(std::filesystem::path const& path) -> bool;
+		auto Open(std::filesystem::path const& path) -> StorageOperationResult;
 		auto IsOpen() const noexcept -> bool;
 		explicit operator bool() const noexcept;
 		auto Close() noexcept -> void;
@@ -25,10 +26,55 @@ namespace Citrine {
 	protected:
 
 		JsonStorageBase() noexcept = default;
-		explicit JsonStorageBase(std::filesystem::path const& path);
 
 		JsonStorageBase(JsonStorageBase const&) = delete;
 		auto operator=(JsonStorageBase const&) = delete;
+
+		using Base = JsonStorageBase;
+
+		class ParseAction : public ActionBase<ParseAction> {
+		public:
+
+			using ActionBase::ActionBase;
+
+			template<typename T>
+			auto Execute(T& obj, std::string const& json) const -> glz::error_ctx {
+
+				return glz::read<glz::opts{ .error_on_unknown_keys = false }>(obj, json);
+			}
+		};
+
+		class SerializeAction : public ActionBase<SerializeAction> {
+		public:
+
+			using ActionBase::ActionBase;
+
+			template<typename T>
+			auto Execute(T const& obj, std::string& json) const -> glz::error_ctx {
+
+				return glz::write<glz::opts{ .prettify = true }>(obj, json);
+			}
+		};
+
+		class ClearAction : public ActionBase<ClearAction> {
+		public:
+
+			using ActionBase::ActionBase;
+
+			template<typename T>
+			auto Execute(T& obj) const -> void {
+
+				obj = {};
+			}
+		};
+
+		auto Load(ParseAction parseAction) -> StorageOperationResult;
+		auto Load(ParseAction parseAction, OperationCallback&& callback) -> StorageOperationResult;
+
+		auto Save(SerializeAction serializeAction) -> StorageOperationResult;
+		auto Save(SerializeAction serializeAction, OperationCallback&& callback) -> StorageOperationResult;
+
+		auto Clear(ClearAction clearAction) -> StorageOperationResult;
 
 		File file;
 		std::string buffer;
@@ -38,64 +84,31 @@ namespace Citrine {
 	class JsonStorage : public JsonStorageBase {
 	public:
 
-		using JsonStorageBase::JsonStorageBase;
+		using Base::Base;
 
 		auto Load() -> StorageOperationResult {
 
-			if (!file)
-				return { StorageError::NotOpen };
-
-			file.SeekToBegin();
-			if (!file.ReadToEnd(buffer))
-				return { StorageError::ReadingFailed };
-
-			if (auto ec = glz::read<glz::opts{ .error_on_unknown_keys = false }>(obj, buffer))
-				return { StorageError::DeserializationFailed };
-
-			return {};
+			return Base::Load(obj);
 		}
 
 		auto Load(OperationCallback callback) -> StorageOperationResult {
 
-			auto result = Load();
-			callback(result, buffer);
-			return result;
+			return Base::Load(obj, std::move(callback));
 		}
 
 		auto Save() -> StorageOperationResult {
 
-			if (!file)
-				return { StorageError::NotOpen };
-
-			if (auto ec = glz::write<glz::opts{ .prettify = true }>(obj, buffer))
-				return { StorageError::SerializationFailed };
-
-			file.SeekToBegin();
-			if (!file.Write(buffer) || !file.Truncate())
-				return { StorageError::WritingFailed };
-
-			return {};
+			return Base::Save(obj);
 		}
 
 		auto Save(OperationCallback callback) -> StorageOperationResult {
 
-			auto result = Save();
-			callback(result, buffer);
-			return result;
+			return Base::Save(obj, std::move(callback));
 		}
 
 		auto Clear() -> StorageOperationResult {
 
-			if (!file)
-				return { StorageError::NotOpen };
-
-			obj = {};
-
-			file.SeekToBegin();
-			if (!file.Truncate())
-				return { StorageError::WritingFailed };
-
-			return {};
+			return Base::Clear(obj);
 		}
 
 		template<typename Self>

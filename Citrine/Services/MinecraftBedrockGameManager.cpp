@@ -3287,7 +3287,7 @@ namespace Citrine {
 		storage->GameInstallLocation = std::move(value);
 	}
 
-	auto MinecraftBedrockGameManagerSettings::Open(std::filesystem::path const& path) -> bool {
+	auto MinecraftBedrockGameManagerSettings::Open(std::filesystem::path const& path) -> StorageOperationResult {
 
 		return storage.Open(path);
 	}
