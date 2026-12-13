@@ -217,6 +217,7 @@
     <ClInclude Include="Core\Net\Url.h" />
     <ClInclude Include="Core\Net\UrlQuery.h" />
     <ClInclude Include="Core\Security\DataProtection.h" />
+    <ClInclude Include="Core\Security\IdentifierProtection.h" />
     <ClInclude Include="Core\Storage\Common.h" />
     <ClInclude Include="Core\Storage\JsonStorage.h" />
     <ClInclude Include="Core\Storage\ProtectedJsonStorage.h" />
@@ -317,6 +318,7 @@
     <ClCompile Include="Core\Net\Url.cpp" />
     <ClCompile Include="Core\Net\UrlQuery.cpp" />
     <ClCompile Include="Core\Security\DataProtection.cpp" />
+    <ClCompile Include="Core\Security\IdentifierProtection.cpp" />
     <ClCompile Include="Core\Storage\JsonStorage.cpp" />
     <ClCompile Include="Core\Storage\ProtectedJsonStorage.cpp" />
     <ClCompile Include="Core\Unicode\Unicode.cpp" />
