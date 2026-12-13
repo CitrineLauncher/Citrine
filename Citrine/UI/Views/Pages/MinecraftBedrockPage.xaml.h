@@ -2,7 +2,7 @@
 
 #include "MinecraftBedrockPage.g.h"
 
-#include "UI/ViewModels/MinecraftBedrockViewModel.h";
+#include "UI/ViewModels/MinecraftBedrockViewModel.h"
 
 #include <string_view>
 #include <map>

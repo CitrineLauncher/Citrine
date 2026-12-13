@@ -25,6 +25,7 @@ namespace winrt::Citrine::implementation
 
         auto OnAutomaticUpdateChecksChanged(bool automaticUpdateChecks) -> void;
         auto OnUpdateAvailabilityChanged(Citrine::UpdateAvailability availability) -> void;
+
         auto OpenReleasePage() -> winrt::fire_and_forget;
 
         static winrt::hstring const updateIsAvailableProperty;

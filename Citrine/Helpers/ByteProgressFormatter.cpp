@@ -24,7 +24,7 @@ namespace winrt::Citrine::implementation
 		auto bufferData = static_cast<wchar_t*>(nullptr);
 
 		auto bufferHandle = ::HSTRING_BUFFER{};
-		if (::WindowsPreallocateStringBuffer(bufferSize, &bufferData, &bufferHandle) != S_OK)
+		if (::WindowsPreallocateStringBuffer(static_cast<::DWORD>(bufferSize), &bufferData, &bufferHandle) != S_OK)
 			return {};
 
 		auto out = bufferData;

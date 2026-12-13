@@ -142,8 +142,8 @@ namespace winrt::Citrine::implementation
 
 			auto scaleFactor = static_cast<double>(::GetDpiForWindow(hWnd)) / USER_DEFAULT_SCREEN_DPI;
 			auto info = reinterpret_cast<::LPMINMAXINFO>(lParam);
-			info->ptMinTrackSize.x = 680 * scaleFactor;
-			info->ptMinTrackSize.y = 420 * scaleFactor;
+			info->ptMinTrackSize.x = static_cast<::LONG>(680 * scaleFactor);
+			info->ptMinTrackSize.y = static_cast<::LONG>(420 * scaleFactor);
 		}
 
 		reinterpret_cast<WindowEx*>(dwRefData)->OnWindowMessage(hWnd, uMsg, wParam, lParam);

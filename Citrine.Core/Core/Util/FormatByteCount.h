@@ -125,12 +125,12 @@ namespace Citrine {
 					if (value >= 1000)
 						out = std::copy_n("10", 2, out);
 					else
-						*out++ = value / 100 + '0';
+						*out++ = static_cast<CharT>(value / 100 + '0');
 					value %= 100;
 				}
 				out = std::copy_n(&Radix100Table<CharT>[value * 2], 2, out);
 			}
-			else { *out++ = value + '0'; }
+			else { *out++ = static_cast<CharT>(value + '0'); }
 
 			if (unit == 0) {
 

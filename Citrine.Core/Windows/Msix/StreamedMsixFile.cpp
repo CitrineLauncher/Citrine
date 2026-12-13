@@ -98,7 +98,7 @@ namespace {
 
 				out = std::copy_n(streamBufferData + streamBufferPosition, streamBufferSize - streamBufferPosition, out);
 				streamBufferPosition = streamBufferSize;
-				bytesToRead = newPos - streamBufferSize;
+				bytesToRead = static_cast<std::uint32_t>(newPos - streamBufferSize);
 
 				streamBuffer = co_await baseStream.ReadAsync(streamBuffer, StreamBufferCapacity, {});
 				streamBufferPosition = 0;
@@ -163,7 +163,7 @@ namespace {
 				return nullptr;
 
 			auto obj = std::start_lifetime_as<T>(bufferData + position);
-			position += byteSize;
+			position += static_cast<std::uint32_t>(byteSize);
 			return obj;
 		}
 
@@ -180,7 +180,7 @@ namespace {
 				return {};
 
 			auto objArr = std::start_lifetime_as_array<T>(bufferData + position, n);
-			position += byteSize;
+			position += static_cast<std::uint32_t>(byteSize);
 			return { objArr, n };
 		}
 
@@ -196,7 +196,7 @@ namespace {
 				return false;
 
 			std::copy_n(bufferData + position, sizeof(T), reinterpret_cast<std::uint8_t*>(&obj));
-			position += byteSize;
+			position += static_cast<std::uint32_t>(byteSize);
 			return true;
 		}
 
@@ -550,7 +550,7 @@ namespace Citrine::Windows {
 					}
 					else {
 
-						blockSize = std::min(fileSize - currentFilePosition, std::uint64_t{ DefaultBlockSize });
+						blockSize = static_cast<std::uint32_t>(std::min(fileSize - currentFilePosition, std::uint64_t{ DefaultBlockSize }));
 					}
 
 					co_await payloadStream.ReadAsync(blockBuffer, blockSize);
@@ -956,7 +956,7 @@ namespace Citrine::Windows {
 			constexpr auto bufferCapacity = std::uint32_t{ 0x10000 };
 			auto buffer = winrt::IBuffer{ winrt::Buffer{ bufferCapacity } };
 
-			auto fileContentBuffer = winrt::Buffer{ static_cast<std::uint32_t>(fileSize) };
+			auto fileContentBuffer = winrt::Buffer{ fileSize };
 			auto fileContentSpan = std::span{ fileContentBuffer.data(), fileSize };
 
 			auto fileStream = winrt::IInputStream{ nullptr };
@@ -996,12 +996,12 @@ namespace Citrine::Windows {
 					if (result != S_OK && result != Z_STREAM_END)
 						co_return MsixError::DecompressionFailed;
 
-					currentFilePosition = inflateStream.total_out;
+					currentFilePosition = static_cast<std::uint32_t>(inflateStream.total_out);
 				}
 				else {
 
 					std::ranges::copy(bufferSpan, fileContentSpan.data() + currentFilePosition);
-					currentFilePosition += bufferSpan.size();
+					currentFilePosition += static_cast<std::uint32_t>(bufferSpan.size());
 				}
 			};
 
@@ -1043,7 +1043,7 @@ namespace Citrine::Windows {
 					co_return MsixError::DataIntegrityViolation;
 			}
 
-			fileContentBuffer.Length(fileInfo->UncompressedSize);
+			fileContentBuffer.Length(fileSize);
 			co_return fileContentBuffer;
 		}
 		catch (winrt::hresult_error const&) {

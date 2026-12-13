@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "MinecraftBedrockGamePackageViewBase.h"
 
-#include "App.xaml.h";
+#include "App.xaml.h"
 #include "Locale/Localizer.h"
 #include "Helpers/ByteProgressFormatter.h"
 
@@ -282,7 +282,7 @@ namespace winrt::Citrine::implementation {
 			auto bufferData = static_cast<wchar_t*>(nullptr);
 
 			auto bufferHandle = ::HSTRING_BUFFER{};
-			if (::WindowsPreallocateStringBuffer(bufferSize, &bufferData, &bufferHandle) != S_OK)
+			if (::WindowsPreallocateStringBuffer(static_cast<::UINT32>(bufferSize), &bufferData, &bufferHandle) != S_OK)
 				return {};
 
 			auto out = bufferData;

@@ -55,7 +55,7 @@ namespace winrt::Citrine::implementation
 			{ L"msixvc", L"*.msixvc" },
 			{ L"appx", L"*.appx" },
 		});
-		dialog->SetFileTypes(fileTypes.size(), fileTypes.data());
+		dialog->SetFileTypes(static_cast<::UINT>(fileTypes.size()), fileTypes.data());
 
 		auto currentWindow = winrt::GetWindowFromWindowId(xamlRoot.ContentIslandEnvironment().AppWindowId());
 		if (dialog->Show(currentWindow) != S_OK)

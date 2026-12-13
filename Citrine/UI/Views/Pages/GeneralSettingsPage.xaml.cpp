@@ -63,7 +63,7 @@ namespace winrt::Citrine::implementation
 		OnSizeChanged(actualSize.x, actualSize.y);
 	}
 
-	auto GeneralSettingsPage::OnSizeChanged(double newWidth, double newHeight) -> void {
+	auto GeneralSettingsPage::OnSizeChanged([[maybe_unused]] double newWidth, double newHeight) -> void {
 
 		contentArea.Margin(winrt::Thickness{ 0, std::max((newHeight - baseContentHeight) / 2, 0.0), 0, 0 });
 	}

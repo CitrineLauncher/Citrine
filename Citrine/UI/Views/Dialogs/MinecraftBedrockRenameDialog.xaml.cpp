@@ -39,7 +39,7 @@ namespace winrt::Citrine::implementation
 		return gamePackage;
 	}
 
-	auto MinecraftBedrockRenameDialog::OnPrimaryButtonClick(winrt::ContentDialog const&, winrt::ContentDialogButtonClickEventArgs const& args) -> void {
+	auto MinecraftBedrockRenameDialog::OnPrimaryButtonClick(winrt::ContentDialog const&, winrt::ContentDialogButtonClickEventArgs const&) -> void {
 
 		viewModel->RenameGamePackage(gamePackage, NameTagText().Text());
 		primaryButtonClickRevoker.revoke();

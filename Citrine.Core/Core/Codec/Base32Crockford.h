@@ -181,10 +181,10 @@ namespace Citrine {
 				std::ranges::fill(table, -1);
 
 				for (auto i = 0uz; i < 32; ++i)
-					table[UpperAlphabet[i]] = i;
+					table[UpperAlphabet[i]] = static_cast<std::int8_t>(i);
 
 				for (auto i = 0uz; i < 32; ++i)
-					table[LowerAlphabet[i]] = i;
+					table[LowerAlphabet[i]] = static_cast<std::int8_t>(i);
 
 				for (auto ch : { 'o', 'O' })
 					table[ch] = 0;

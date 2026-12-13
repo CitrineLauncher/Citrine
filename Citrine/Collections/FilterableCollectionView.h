@@ -191,8 +191,8 @@ namespace Citrine {
 			, sourceChangedRevoker(source.CollectionChanged(winrt::auto_revoke, { this, &FilterableCollectionView::OnSourceChanged }))
 			, sourceElements(sourceElements)
 			, filter(itemProjection)
-			, secondaryFilter(EmptyItemFilter<T>().as<IItemFilterInterop>())
-			, matches(std::from_range, std::views::iota(0uz, sourceElements.size()))
+			, secondaryFilter(EmptyItemFilter<T>().template as<IItemFilterInterop>())
+			, matches(std::from_range, std::views::iota(SizeType{}, static_cast<SizeType>(sourceElements.size())))
 		{}
 
 		auto IsEmpty() const noexcept -> bool {
@@ -343,7 +343,7 @@ namespace Citrine {
 			} break;
 			default: {
 
-				auto index = 0uz;
+				auto index = SizeType{};
 				auto const endPos = sourceElements.size();
 
 				auto prevMatchCount = matches.size();
@@ -382,7 +382,7 @@ namespace Citrine {
 
 		auto Refresh() -> void {
 
-			auto index = 0uz;
+			auto index = SizeType{};
 			auto const endPos = sourceElements.size();
 
 			matches.resize(sourceElements.size());
@@ -459,7 +459,7 @@ namespace Citrine {
 			switch (args.Action()) {
 			case Add: {
 
-				auto newIndex = args.NewStartingIndex();
+				auto newIndex = static_cast<SizeType>(args.NewStartingIndex());
 
 				if (EvaluateFilters(sourceElements[newIndex])) {
 
@@ -471,7 +471,7 @@ namespace Citrine {
 			} break;
 			case Remove: {
 
-				auto oldIndex = args.OldStartingIndex();
+				auto oldIndex = static_cast<SizeType>(args.OldStartingIndex());
 
 				auto it = std::ranges::lower_bound(matches, oldIndex);
 				if (it != matches.end() && *it == oldIndex) {
@@ -484,7 +484,7 @@ namespace Citrine {
 			} break;
 			case Replace: {
 
-				auto index = args.NewStartingIndex();
+				auto index = static_cast<SizeType>(args.NewStartingIndex());
 
 				auto it = std::ranges::lower_bound(matches, index);
 				if (EvaluateFilters(sourceElements[index])) {
@@ -512,8 +512,8 @@ namespace Citrine {
 			} break;
 			case Move: {
 
-				auto oldIndex = args.OldStartingIndex();
-				auto newIndex = args.NewStartingIndex();
+				auto oldIndex = static_cast<SizeType>(args.OldStartingIndex());
+				auto newIndex = static_cast<SizeType>(args.NewStartingIndex());
 
 				auto it = std::ranges::lower_bound(matches, oldIndex);
 				if (it != matches.end() && *it == oldIndex) {
@@ -557,7 +557,7 @@ namespace Citrine {
 			} break;
 			case Reset: {
 
-				auto index = 0uz;
+				auto index = SizeType{};
 				auto const endPos = sourceElements.size();
 
 				matches.resize(sourceElements.size());
@@ -666,8 +666,8 @@ namespace Citrine {
 
 				((FilterableCollectionViewBase::NormalizeString([&] -> decltype(auto) {
 
-					if constexpr (requires{ properties.get<I>(); })
-						return properties.get<I>();
+					if constexpr (requires{ properties.template get<I>(); })
+						return properties.template get<I>();
 					else
 						return std::get<I>(properties);
 				}(), outFields[I])), ...);

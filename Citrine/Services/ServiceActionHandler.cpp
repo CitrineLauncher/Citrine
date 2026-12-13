@@ -153,7 +153,7 @@ namespace {
 		}
 
 		auto handles = std::array{ cancelledEvent, completedEvent.get(), childProcess };
-		auto result = ::WaitForMultipleObjects(handles.size(), handles.data(), false, INFINITE);
+		auto result = ::WaitForMultipleObjects(static_cast<::DWORD>(handles.size()), handles.data(), false, INFINITE);
 
 		if (result - WAIT_OBJECT_0 == 1) {
 
@@ -398,7 +398,7 @@ namespace Citrine {
 				pipe.get(),
 				[&](::OVERLAPPED& overlapped) {
 
-					return ::WriteFile(pipe.get(), messageJson.data(), messageJson.size(), nullptr, &overlapped);
+					return ::WriteFile(pipe.get(), messageJson.data(), static_cast<::DWORD>(messageJson.size()), nullptr, &overlapped);
 				},
 				cancelledEvent.get(),
 				childProcess->get()
@@ -414,7 +414,7 @@ namespace Citrine {
 				pipe.get(),
 				[&](::OVERLAPPED& overlapped) {
 
-					return ::ReadFile(pipe.get(), messageBuffer.data(), messageBuffer.capacity(), nullptr, &overlapped);
+					return ::ReadFile(pipe.get(), messageBuffer.data(), static_cast<::DWORD>(messageBuffer.capacity()), nullptr, &overlapped);
 				},
 				cancelledEvent.get(),
 				childProcess->get()
@@ -491,7 +491,7 @@ namespace Citrine {
 				pipe.get(),
 				[&](::OVERLAPPED& overlapped) {
 
-					return ::ReadFile(pipe.get(), messageBuffer.data(), messageBuffer.capacity(), nullptr, &overlapped);
+					return ::ReadFile(pipe.get(), messageBuffer.data(), static_cast<::DWORD>(messageBuffer.capacity()), nullptr, &overlapped);
 				}
 			);
 
@@ -513,22 +513,24 @@ namespace Citrine {
 			argsJson = std::string{ messagePayload->str };
 		}
 
-		auto completed = std::atomic_flag{};
-		auto result = false;
+		{
+			auto completed = std::atomic_flag{};
+			auto result = false;
 
-		[&](this auto self) -> FireAndForget {
+			[&](this auto self) -> FireAndForget {
 
-			auto onCompleted = ScopeExit{ [&completed] { 
-				
-				completed.test_and_set(std::memory_order::release);
-				completed.notify_one();
-			} };
-			result = co_await actionFunc(&argsJson, &resultJson);
-		}();
+				auto onCompleted = ScopeExit{ [&completed] {
 
-		completed.wait(false, std::memory_order::acquire);
-		if (!result)
-			return false;
+					completed.test_and_set(std::memory_order::release);
+					completed.notify_one();
+				} };
+				result = co_await actionFunc(&argsJson, &resultJson);
+				}();
+
+			completed.wait(false, std::memory_order::acquire);
+			if (!result)
+				return false;
+		}
 
 		{
 			auto message = Message{
@@ -545,7 +547,7 @@ namespace Citrine {
 				pipe.get(),
 				[&](::OVERLAPPED& overlapped) {
 
-					return ::WriteFile(pipe.get(), messageJson.data(), messageJson.size(), nullptr, &overlapped);
+					return ::WriteFile(pipe.get(), messageJson.data(), static_cast<::DWORD>(messageJson.size()), nullptr, &overlapped);
 				}
 			);
 

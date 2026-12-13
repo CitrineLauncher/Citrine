@@ -30,7 +30,7 @@ namespace winrt::Citrine::implementation
 
 		closeNotificationCommand = MakeRelayCommand([this](auto const& parameter) { 
 			
-			CloseNotification(parameter.as<Citrine::ToastNotification>());
+			CloseNotification(parameter.template as<Citrine::ToastNotification>());
 		});
 
 		openReleasePageCommand = MakeRelayCommand([this] {
@@ -82,12 +82,12 @@ namespace winrt::Citrine::implementation
 		}
 	}
 
-	auto MainWindowViewModel::OnAutomaticUpdateChecksChanged(bool automaticUpdateChecks) -> void {
+	auto MainWindowViewModel::OnAutomaticUpdateChecksChanged([[maybe_unused]] bool automaticUpdateChecks) -> void {
 
 		OnPropertyChanged(updateIsAvailableProperty);
 	}
 
-	auto MainWindowViewModel::OnUpdateAvailabilityChanged(Citrine::UpdateAvailability availability) -> void {
+	auto MainWindowViewModel::OnUpdateAvailabilityChanged([[maybe_unused]] Citrine::UpdateAvailability availability) -> void {
 
 		OnPropertyChanged(updateIsAvailableProperty);
 	}

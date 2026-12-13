@@ -100,7 +100,7 @@ namespace Citrine {
 		static constexpr auto DecodeTable0 = [] static {
 
 			auto decodeTable = std::array<std::uint16_t, 256>{};
-			std::ranges::fill(decodeTable, 0xFFFF);
+			std::ranges::fill(decodeTable, std::uint16_t{ 0xFFFF });
 			for (auto i = 0uz; i < 16; ++i) {
 
 				auto value = static_cast<std::uint16_t>(static_cast<std::uint16_t>(i) << 12);
@@ -117,7 +117,7 @@ namespace Citrine {
 		static constexpr auto DecodeTable1 = [] static {
 
 			auto decodeTable = std::array<std::uint16_t, 256>{};
-			std::ranges::fill(decodeTable, 0xFFFF);
+			std::ranges::fill(decodeTable, std::uint16_t{ 0xFFFF });
 			for (auto i = 0uz; i < 16; ++i) {
 
 				auto value = static_cast<std::uint16_t>(static_cast<std::uint16_t>(i) << 8);

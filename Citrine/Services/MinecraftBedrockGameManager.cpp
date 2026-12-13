@@ -1148,9 +1148,9 @@ namespace {
 				}
 			}
 
-			packageId.InstallId = std::countr_one(bitSet[0]);
+			packageId.InstallId = static_cast<std::uint16_t>(std::countr_one(bitSet[0]));
 			if (packageId.InstallId == 64)
-				packageId.InstallId += std::countr_one(bitSet[1]);
+				packageId.InstallId += static_cast<std::uint16_t>(std::countr_one(bitSet[1]));
 
 			if (packageId.InstallId >= 100) {
 
@@ -2563,7 +2563,7 @@ namespace {
 					} while (Process32NextW(snapshot.get(), &snapshotEntry));
 					snapshot.reset();
 
-					auto enumWindowsCallback = [](::HWND hwnd, ::LPARAM lParam) static -> BOOL CALLBACK {
+					auto enumWindowsCallback = [](::HWND hwnd, ::LPARAM lParam) static -> BOOL {
 
 						auto targetPids = std::bit_cast<std::vector<::DWORD>*>(lParam);
 						auto pid = ::DWORD{};
@@ -3027,7 +3027,7 @@ namespace {
 				return;
 
 			auto gameDirectory = gamePackage->InstallLocation / GetGameDirectoryName(*gamePackage);
-			gameConfig.Save(gameDirectory / GameConfigFileName, [&](StorageOperationResult result, std::string const&) {
+			auto _ = gameConfig.Save(gameDirectory / GameConfigFileName, [&](StorageOperationResult result, std::string const&) {
 
 				if (result)
 					return;
@@ -3090,13 +3090,13 @@ namespace {
 				auto error = false;
 				do {
 
-					if (error = !sourceFile.Read(buffer))
+					if ((error = !sourceFile.Read(buffer)))
 						break;
 
 					if (buffer.empty())
 						break;
 
-					if (error = !tempFile.Write(buffer))
+					if ((error = !tempFile.Write(buffer)))
 						break;
 
 				} while (true);

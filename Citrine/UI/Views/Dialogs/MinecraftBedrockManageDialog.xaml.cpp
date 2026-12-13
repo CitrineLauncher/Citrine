@@ -40,22 +40,22 @@ namespace winrt::Citrine::implementation
 		return gameConfigOptions;
 	}
 
-	auto MinecraftBedrockManageDialog::CloseButton2_Click(winrt::IInspectable const&, winrt::RoutedEventArgs const& args) -> void {
+	auto MinecraftBedrockManageDialog::CloseButton2_Click(winrt::IInspectable const&, winrt::RoutedEventArgs const&) -> void {
 
 		Hide();
 	}
 
-	auto MinecraftBedrockManageDialog::OpenGameDirectoryButton_Click(winrt::IInspectable const&, winrt::RoutedEventArgs const& args) -> void {
+	auto MinecraftBedrockManageDialog::OpenGameDirectoryButton_Click(winrt::IInspectable const&, winrt::RoutedEventArgs const&) -> void {
 
 		viewModel->OpenGameDirectory(gamePackage);
 	}
 
-	auto MinecraftBedrockManageDialog::OpenGameModsDirectoryButton_Click(winrt::IInspectable const&, winrt::RoutedEventArgs const& args) -> void {
+	auto MinecraftBedrockManageDialog::OpenGameModsDirectoryButton_Click(winrt::IInspectable const&, winrt::RoutedEventArgs const&) -> void {
 
 		viewModel->OpenGameModsDirectory(gamePackage);
 	}
 
-	auto MinecraftBedrockManageDialog::UninstallButton_Click(winrt::IInspectable const&, winrt::RoutedEventArgs const& args) -> void {
+	auto MinecraftBedrockManageDialog::UninstallButton_Click(winrt::IInspectable const&, winrt::RoutedEventArgs const&) -> void {
 
 		CloseButton2().Visibility(winrt::Visibility::Collapsed);
 		OptionsArea().Visibility(winrt::Visibility::Collapsed);

@@ -17,7 +17,7 @@ namespace winrt::Citrine::implementation
 	NavigationEventArgsEx::NavigationEventArgsEx(winrt::NavigationEventArgs const& args) {
 
 		auto param = args.Parameter();
-		if (context = param.try_as<Citrine::NavigationContext>())
+		if ((context = param.try_as<Citrine::NavigationContext>()))
 			return;
 
 		if (auto pair = param.try_as<Citrine::ParameterPair>()) {

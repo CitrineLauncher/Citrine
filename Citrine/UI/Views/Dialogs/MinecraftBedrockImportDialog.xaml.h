@@ -18,7 +18,7 @@ namespace winrt::Citrine::implementation
         auto GamePackage() const -> Citrine::MinecraftBedrockGamePackageItem;
         static auto GamePackageProperty() noexcept -> winrt::Microsoft::UI::Xaml::DependencyProperty;
 
-        auto PickInstallLocationButton_Click(winrt::Windows::Foundation::IInspectable const&, winrt::Microsoft::UI::Xaml::RoutedEventArgs const& args) -> void;
+        auto PickInstallLocationButton_Click(winrt::Windows::Foundation::IInspectable const&, winrt::Microsoft::UI::Xaml::RoutedEventArgs const&) -> void;
 
     private:
 

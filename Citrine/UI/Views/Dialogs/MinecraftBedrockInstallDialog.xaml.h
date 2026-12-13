@@ -15,7 +15,7 @@ namespace winrt::Citrine::implementation
         auto ViewModel() const noexcept -> Citrine::MinecraftBedrockGamePackagesViewModel;
         auto GamePackage() const noexcept -> Citrine::MinecraftBedrockGamePackageItem;
 
-        auto PickInstallLocationButton_Click(winrt::Windows::Foundation::IInspectable const&, winrt::Microsoft::UI::Xaml::RoutedEventArgs const& args) -> void;
+        auto PickInstallLocationButton_Click(winrt::Windows::Foundation::IInspectable const&, winrt::Microsoft::UI::Xaml::RoutedEventArgs const&) -> void;
 
     private:
 

@@ -40,7 +40,7 @@ namespace winrt::Citrine::implementation
 		return gamePackage;
 	}
 
-	auto MinecraftBedrockInstallDialog::PickInstallLocationButton_Click(winrt::IInspectable const&, winrt::RoutedEventArgs const& args) -> void {
+	auto MinecraftBedrockInstallDialog::PickInstallLocationButton_Click(winrt::IInspectable const&, winrt::RoutedEventArgs const&) -> void {
 
 		auto picker = winrt::make_self<implementation::MinecraftBedrockInstallLocationPicker>();
 		picker->XamlRoot(XamlRoot());

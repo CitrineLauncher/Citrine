@@ -145,7 +145,7 @@ namespace winrt::Citrine::implementation
         winrt::VisualStateManager::GoToState(*this, L"Pressed", false);
     }
 
-    auto MinecraftBedrockGamePackageView::OnPointerReleased(winrt::PointerRoutedEventArgs const& args) -> void {
+    auto MinecraftBedrockGamePackageView::OnPointerReleased(winrt::PointerRoutedEventArgs const&) -> void {
 
         if (!pointerPressed)
             return;

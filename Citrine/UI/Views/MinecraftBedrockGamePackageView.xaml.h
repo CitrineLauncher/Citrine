@@ -20,7 +20,7 @@ namespace winrt::Citrine::implementation
         auto OnPointerEntered(winrt::Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const&) -> void;
         auto OnPointerExited(winrt::Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const&) -> void;
         auto OnPointerPressed(winrt::Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const& args) -> void;
-        auto OnPointerReleased(winrt::Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const& args) -> void;
+        auto OnPointerReleased(winrt::Microsoft::UI::Xaml::Input::PointerRoutedEventArgs const&) -> void;
 
         auto OnKeyDown(winrt::Microsoft::UI::Xaml::Input::KeyRoutedEventArgs const& args) -> void;
 

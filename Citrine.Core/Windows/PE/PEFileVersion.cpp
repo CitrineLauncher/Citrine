@@ -16,7 +16,7 @@ namespace Citrine::Windows {
 		if (buffer->capacity() == 0)
 			return false;
 
-		if (!::GetFileVersionInfoW(path.c_str(), 0, buffer->capacity(), buffer->data()))
+		if (!::GetFileVersionInfoW(path.c_str(), 0, static_cast<::DWORD>(buffer->capacity()), buffer->data()))
 			return false;
 
 		auto fileInfo = static_cast<::VS_FIXEDFILEINFO*>(nullptr);

@@ -86,7 +86,7 @@ namespace winrt::Citrine::implementation
 		OnSizeChanged(actualSize.x, actualSize.y);
 	}
 
-	auto MinecraftBedrockPage::OnSizeChanged(double newWidth, double newHeight) -> void {
+	auto MinecraftBedrockPage::OnSizeChanged(double newWidth, [[maybe_unused]] double newHeight) -> void {
 
 		if (!activePage || activePage.try_as<Citrine::MinecraftBedrockImportsPage>())
 			return;

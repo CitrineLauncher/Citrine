@@ -243,7 +243,7 @@ namespace winrt::Citrine::implementation
 		auto onCollectionUpdate = [this](auto const&...) {
 
 			auto gamePackages = viewModel->GamePackages().as<winrt::IVectorView<Citrine::MinecraftBedrockGamePackageItem>>();
-			availableGamePackageCount = GetItemFilterMatchCount(gamePackages, viewModel->FilteredGamePackages().SecondaryFilter());
+			availableGamePackageCount = static_cast<std::uint32_t>(GetItemFilterMatchCount(gamePackages, viewModel->FilteredGamePackages().SecondaryFilter()));
 
 			auto actualSize = ActualSize();
 			OnSizeChanged(actualSize.x, actualSize.y);
@@ -254,7 +254,7 @@ namespace winrt::Citrine::implementation
 		onCollectionUpdate();
 	}
 
-	auto MinecraftBedrockGamePackagesPage::OnSizeChanged(double newWidth, double newHeight) -> void {
+	auto MinecraftBedrockGamePackagesPage::OnSizeChanged([[maybe_unused]] double newWidth, double newHeight) -> void {
 
 		auto contentHeight = baseContentHeight + (static_cast<double>(availableGamePackageCount) * (110 + 3));
 		contentArea.Margin(winrt::Thickness{ 0, std::max((newHeight - contentHeight) / 2, 0.0), 0, 0 });

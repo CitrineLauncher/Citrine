@@ -83,7 +83,7 @@ namespace {
 			}
 
 			auto obj = std::start_lifetime_as<T>(bufferData + position);
-			position += byteSize;
+			position += static_cast<std::uint32_t>(byteSize);
 			return obj;
 		}
 
@@ -105,7 +105,7 @@ namespace {
 			}
 
 			auto objArr = std::start_lifetime_as_array<T>(bufferData + position, n);
-			position += byteSize;
+			position += static_cast<std::uint32_t>(byteSize);
 			return { objArr, n };
 		}
 
@@ -584,7 +584,7 @@ namespace Citrine::Xbox {
 						if (currentPage == pageCache.end()) {
 
 							auto remainingPages = totalPageCount - context.PageNumber;
-							auto fetchCount = std::min(remainingPages, std::uint64_t{ pageCacheCapacity });
+							auto fetchCount = static_cast<std::uint32_t>(std::min(remainingPages, std::uint64_t{ pageCacheCapacity }));
 
 							pageCacheBuffer = co_await regionStream.ReadAsync(pageCacheBuffer, fetchCount * sizeof(DataPage), {});
 							auto pageCacheReader = BufferReader{ pageCacheBuffer };
@@ -601,7 +601,7 @@ namespace Citrine::Xbox {
 							if (currentHashBlock == hashBlockCache.end()) {
 
 								auto remainingHashes = ((pageOffset + context.PageNumber) % HashEntriesPerHashBlock) + (totalPageCount - context.PageNumber);
-								auto fetchCount = std::min((remainingHashes / HashEntriesPerHashBlock) + static_cast<bool>(remainingHashes % HashEntriesPerHashBlock), std::uint64_t{ hashBlockCacheCapacity });
+								auto fetchCount = static_cast<std::uint32_t>(std::min((remainingHashes / HashEntriesPerHashBlock) + static_cast<bool>(remainingHashes % HashEntriesPerHashBlock), std::uint64_t{ hashBlockCacheCapacity }));
 
 								hashBlockCacheBuffer = co_await hashBlockStream.ReadAsync(hashBlockCacheBuffer, fetchCount * sizeof(HashBlock), {});
 								auto hashBlockCacheReader = BufferReader{ hashBlockCacheBuffer };
@@ -843,7 +843,7 @@ namespace Citrine::Xbox {
 				return XvcError::ParsingFailed;
 
 			segmentPaths.reserve(segmentMetadataHeader->SegmentCount);
-			auto segmentPathsOffset = segmentMetadataHeader->HeaderLength + (sizeof(XvdSegmentMetadataSegment) * segmentMetadataHeader->SegmentCount);
+			auto segmentPathsOffset = std::uint32_t{ segmentMetadataHeader->HeaderLength + (sizeof(XvdSegmentMetadataSegment) * segmentMetadataHeader->SegmentCount) };
 
 			for (auto const& segment : segments) {
 
