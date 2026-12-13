@@ -220,6 +220,7 @@
     <ClInclude Include="Core\Storage\Common.h" />
     <ClInclude Include="Core\Storage\JsonStorage.h" />
     <ClInclude Include="Core\Storage\ProtectedJsonStorage.h" />
+    <ClInclude Include="Core\Storage\StorageBase.h" />
     <ClInclude Include="Core\Unicode\Unicode.h" />
     <ClInclude Include="Core\Unicode\Utf.h" />
     <ClInclude Include="Core\Util\Append.h" />

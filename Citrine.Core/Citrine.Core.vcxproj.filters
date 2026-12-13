@@ -408,6 +408,9 @@
     <ClInclude Include="Core\Crypto\CryptoKey.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="Core\Storage\StorageBase.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
