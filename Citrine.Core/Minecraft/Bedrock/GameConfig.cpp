@@ -14,14 +14,15 @@ namespace {
 		auto file = File{ path, FileMode::OpenExisting, FileAccess::Read, FileShare::Read | FileShare::Delete };
 		if (!file) {
 
-			return { file.LastError() == ERROR_FILE_NOT_FOUND 
-				? StorageError::NotFound
-				: StorageError::OpeningFailed
+			return {
+
+				(file.LastError() == ERROR_FILE_NOT_FOUND) ? StorageError::NotFound : StorageError::OpeningFailed,
+				::HRESULT_FROM_WIN32(file.LastError())
 			};
 		}
 
 		if (!file.ReadToEnd(buffer))
-			return { StorageError::ReadingFailed };
+			return { StorageError::ReadingFailed, ::HRESULT_FROM_WIN32(file.LastError()) };
 
 		if (auto ec = glz::read<glz::opts{ .error_on_unknown_keys = false }>(gameConfig, buffer); ec)
 			return { StorageError::DeserializationFailed };
@@ -33,7 +34,7 @@ namespace {
 
 		auto tempFile = File{ path.native() + L".tmp", FileMode::OpenAlways, FileAccess::Write | FileAccess::Delete, FileShare::Read | FileShare::Delete };
 		if (!tempFile)
-			return { StorageError::OpeningFailed };
+			return { StorageError::OpeningFailed, ::HRESULT_FROM_WIN32(tempFile.LastError()) };
 
 		auto deleteTempFile = ScopeExit{ [&tempFile] { tempFile.Delete(); } };
 
@@ -41,10 +42,10 @@ namespace {
 			return { StorageError::SerializationFailed };
 
 		if (!tempFile.Write(buffer) || !tempFile.Truncate())
-			return { StorageError::WritingFailed };
+			return { StorageError::WritingFailed, ::HRESULT_FROM_WIN32(tempFile.LastError()) };
 
 		if (!tempFile.Rename(path, true))
-			return { StorageError::WritingFailed };
+			return { StorageError::WritingFailed, ::HRESULT_FROM_WIN32(tempFile.LastError()) };
 
 		deleteTempFile.Release();
 		return {};
@@ -53,21 +54,21 @@ namespace {
 
 namespace Citrine::Minecraft::Bedrock {
 
-	auto GameConfig::Load(std::filesystem::path const& path) -> std::expected<GameConfig, StorageError> {
+	auto GameConfig::Load(std::filesystem::path const& path) -> std::expected<GameConfig, StorageErrorInfo> {
 
-		auto gameConfig = std::expected<GameConfig, StorageError>{};
+		auto gameConfig = std::expected<GameConfig, StorageErrorInfo>{};
 
 		auto buffer = std::string{};
 		auto result = LoadGameConfig(path, *gameConfig, buffer);
 
 		if (!result)
-			gameConfig = std::unexpected{ result.Error };
+			gameConfig = std::unexpected{ result.ErrorInfo };
 		return gameConfig;
 	}
 
-	auto GameConfig::Load(std::filesystem::path const& path, OperationCallback callback) -> std::expected<GameConfig, StorageError> {
+	auto GameConfig::Load(std::filesystem::path const& path, OperationCallback callback) -> std::expected<GameConfig, StorageErrorInfo> {
 
-		auto gameConfig = std::expected<GameConfig, StorageError>{};
+		auto gameConfig = std::expected<GameConfig, StorageErrorInfo>{};
 
 		auto buffer = std::string{};
 		auto result = LoadGameConfig(path, *gameConfig, buffer);
@@ -75,21 +76,21 @@ namespace Citrine::Minecraft::Bedrock {
 		callback(result, buffer);
 
 		if (!result)
-			gameConfig = std::unexpected{ result.Error };
+			gameConfig = std::unexpected{ result.ErrorInfo };
 		return gameConfig;
 	}
 
-	auto GameConfig::Save(this GameConfig const& gameConfig, std::filesystem::path const& path) -> std::expected<void, StorageError> {
+	auto GameConfig::Save(this GameConfig const& gameConfig, std::filesystem::path const& path) -> std::expected<void, StorageErrorInfo> {
 
 		auto buffer = std::string{};
 		auto result = SaveGameConfig(path, gameConfig, buffer);
 
 		if (!result)
-			return std::unexpected{ result.Error };
+			return std::unexpected{ result.ErrorInfo };
 		return {};
 	}
 
-	auto GameConfig::Save(this GameConfig const& gameConfig, std::filesystem::path const& path, OperationCallback callback) -> std::expected<void, StorageError> {
+	auto GameConfig::Save(this GameConfig const& gameConfig, std::filesystem::path const& path, OperationCallback callback) -> std::expected<void, StorageErrorInfo> {
 
 		auto buffer = std::string{};
 		auto result = SaveGameConfig(path, gameConfig, buffer);
@@ -97,7 +98,7 @@ namespace Citrine::Minecraft::Bedrock {
 		callback(result, buffer);
 
 		if (!result)
-			return std::unexpected{ result.Error };
+			return std::unexpected{ result.ErrorInfo };
 		return {};
 	}
 }

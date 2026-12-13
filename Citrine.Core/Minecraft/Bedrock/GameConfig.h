@@ -15,11 +15,11 @@ namespace Citrine::Minecraft::Bedrock {
 
 		using OperationCallback = std::move_only_function<auto(StorageOperationResult, std::string const&) -> void>;
 
-		static auto Load(std::filesystem::path const& path) -> std::expected<GameConfig, StorageError>;
-		static auto Load(std::filesystem::path const& path, OperationCallback callback) -> std::expected<GameConfig, StorageError>;
+		static auto Load(std::filesystem::path const& path) -> std::expected<GameConfig, StorageErrorInfo>;
+		static auto Load(std::filesystem::path const& path, OperationCallback callback) -> std::expected<GameConfig, StorageErrorInfo>;
 
-		auto Save(this GameConfig const& gameConfig, std::filesystem::path const& path) -> std::expected<void, StorageError>;
-		auto Save(this GameConfig const& gameConfig, std::filesystem::path const& path, OperationCallback callback) -> std::expected<void, StorageError>;
+		auto Save(this GameConfig const& gameConfig, std::filesystem::path const& path) -> std::expected<void, StorageErrorInfo>;
+		auto Save(this GameConfig const& gameConfig, std::filesystem::path const& path, OperationCallback callback) -> std::expected<void, StorageErrorInfo>;
 
 		bool ModLoaderEnabled{};
 		std::chrono::milliseconds ModsLoadDelay{};

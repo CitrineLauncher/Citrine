@@ -1444,7 +1444,7 @@ namespace {
 				if (result || result == StorageError::NotFound)
 					return;
 
-				Logger::Error("Loading game config for game package {} failed ({})", packageId, result.Error);
+				Logger::Error("Loading game config for game package {} failed ({})", packageId, result.ErrorInfo);
 			});
 
 			if (!gameConfig)
@@ -3032,7 +3032,7 @@ namespace {
 				if (result)
 					return;
 
-				Logger::Error("Saving game config for game package {} failed ({})", packageId, result.Error);
+				Logger::Error("Saving game config for game package {} failed ({})", packageId, result.ErrorInfo);
 			});
 		}
 
