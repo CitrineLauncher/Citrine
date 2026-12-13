@@ -127,7 +127,9 @@ namespace {
 
 			bool HasInfo;
 			Info Info;
+			std::uint8_t Padding[1];
 		};
+		static_assert(sizeof(InfoHolder) == 8);
 
 		std::atomic<InfoHolder> infoHolder;
 		winrt::event<NetworkConnectivityChangedEventHandler> networkConnectivityChangedEvent;
