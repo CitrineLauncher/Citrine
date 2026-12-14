@@ -73,9 +73,6 @@ namespace Citrine {
 		auto PackageViewModeChanged(PackageViewModeChangedEventHandler handler) -> EventToken;
 		auto PackageViewModeChanged(EventToken&& token) -> void;
 
-		auto LandingPage() const noexcept -> std::string const&;
-		auto LandingPage(std::string value) noexcept -> void;
-
 		auto Save() -> StorageOperationResult;
 		auto Close() -> void;
 
@@ -98,7 +95,6 @@ namespace Citrine {
 			bool AutomaticUpdateChecks{ true };
 			ReleaseChannel UpdateChannel{ ReleaseChannel::Stable };
 			Citrine::PackageViewMode PackageViewMode{};
-			std::string LandingPage;
 		};
 
 		friend struct ::glz::meta<SettingsData>;
@@ -159,8 +155,7 @@ namespace glz {
 			"Language", &T::Language,
 			"AutomaticUpdateChecks", &T::AutomaticUpdateChecks,
 			"UpdateChannel", &T::UpdateChannel,
-			"PackageViewMode", &T::PackageViewMode,
-			"LandingPage", &T::LandingPage
+			"PackageViewMode", &T::PackageViewMode
 		);
 	};
 }

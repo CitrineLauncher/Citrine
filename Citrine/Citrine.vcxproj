@@ -138,6 +138,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ApplicationMutex.h" />
+    <ClInclude Include="ApplicationUIState.h" />
     <ClInclude Include="Citrine.h" />
     <ClInclude Include="Collections\BindableVector.h" />
     <ClInclude Include="Collections\FilterableCollectionView.h" />
@@ -425,6 +426,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="ApplicationMutex.cpp" />
+    <ClCompile Include="ApplicationUIState.cpp" />
     <ClCompile Include="Models\MinecraftBedrockGameConfigOptions.cpp">
       <DependentUpon>Models\MinecraftBedrockGameConfigOptions.idl</DependentUpon>
       <SubType>Code</SubType>

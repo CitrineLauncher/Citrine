@@ -20,6 +20,7 @@
     <ClCompile Include="Services\PackageInstallationService.cpp" />
     <ClCompile Include="Services\NetworkInfoService.cpp" />
     <ClCompile Include="Services\UpdateChecker.cpp" />
+    <ClCompile Include="ApplicationUIState.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="pch.h" />
@@ -45,6 +46,7 @@
     <ClInclude Include="Services\NetworkInfoService.h" />
     <ClInclude Include="Services\UpdateChecker.h" />
     <ClInclude Include="Citrine.h" />
+    <ClInclude Include="ApplicationUIState.h" />
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Assets">

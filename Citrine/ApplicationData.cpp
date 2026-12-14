@@ -28,6 +28,7 @@ namespace Citrine {
 		std::filesystem::create_directory(localCacheDirectory);
 
 		localSettings.Initialize(localDirectory / L"Settings.json");
+		uiState.Initialize(localDirectory / "UIState.json");
 	}
 
 	auto ApplicationData::LocalDirectory() noexcept -> std::filesystem::path const& {
@@ -50,8 +51,15 @@ namespace Citrine {
 		return localSettings;
 	}
 
+	auto ApplicationData::UIState() noexcept -> ApplicationUIState& {
+
+		return uiState;
+	}
+
 	std::filesystem::path ApplicationData::localDirectory;
 	std::filesystem::path ApplicationData::localLogDirectory;
 	std::filesystem::path ApplicationData::localCacheDirectory;
+
 	LocalApplicationSettings ApplicationData::localSettings;
+	ApplicationUIState ApplicationData::uiState;
 }

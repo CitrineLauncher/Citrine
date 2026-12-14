@@ -105,6 +105,11 @@ namespace winrt::Citrine::implementation
         auto& settings = ApplicationData::LocalSettings();
         settings.Save();
         settings.Close();
+
+        auto& uiState = ApplicationData::UIState();
+        uiState.Save();
+        uiState.Close();
+
         Logger::Shutdown();
     }
 

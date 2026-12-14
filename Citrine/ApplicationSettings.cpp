@@ -141,16 +141,6 @@ namespace Citrine {
 		packageViewModeChangedEvent.Remove(std::move(token));
 	}
 
-	auto LocalApplicationSettings::LandingPage() const noexcept -> std::string const& {
-
-		return storage->LandingPage;
-	}
-
-	auto LocalApplicationSettings::LandingPage(std::string value) noexcept -> void {
-
-		storage->LandingPage = std::move(value);
-	}
-
 	auto LocalApplicationSettings::Save() -> StorageOperationResult {
 
 		return storage.Save();
