@@ -48,16 +48,35 @@ namespace winrt::Citrine::implementation
 		frame.Padding(winrt::Thickness{ 20, 0, 20, 20 });
 
 		auto navView = NavView();
+		auto navItems = navView.MenuItems();
+		auto selectedNavItem = winrt::IInspectable{ nullptr };
+
 		navView.Content(frame);
 
-		/*
-		auto& settings = ApplicationData::LocalSettings();
-		if (settings.LandingPage() == "Bedrock")
-			navView.SelectedItem(BedrockNavItem());
-		else
-			navView.SelectedItem(JavaNavItem());
-		*/
-		navView.SelectedItem(BedrockNavItem());
+		auto& uiState = ::Citrine::ApplicationData::UIState();
+		auto& tabSelections = uiState.TabSelections();
+
+		if (auto it = tabSelections.find("MainWindow"); it != tabSelections.end()) {
+
+			auto selected = winrt::to_hstring(it->second);
+			for (auto const& item : navItems) {
+
+				auto navItem = item.as<winrt::NavigationViewItem>();
+				auto tag = winrt::unbox_value<winrt::hstring>(navItem.Tag());
+
+				if (tag == selected) {
+
+					selectedNavItem = std::move(navItem);
+					break;
+				}
+			}
+		}
+
+		if (!selectedNavItem) {
+
+			selectedNavItem = navItems.GetAt(1); // Bedrock
+		}
+		navView.SelectedItem(selectedNavItem);
 	}
 
 	auto MainWindow::ViewModel() const noexcept -> Citrine::MainWindowViewModel {
@@ -126,18 +145,22 @@ namespace winrt::Citrine::implementation
 
 	auto MainWindow::NavView_SelectionChanged(winrt::NavigationView const&, winrt::NavigationViewSelectionChangedEventArgs const& args) -> void {
 
-		auto navItem = args.SelectedItem();
+		auto navItem = args.SelectedItem().as<winrt::NavigationViewItem>();
+		auto tag = winrt::unbox_value<winrt::hstring>(navItem.Tag());
+
 		auto transitionInfo = args.RecommendedNavigationTransitionInfo();
 
-		auto& settings = ::Citrine::ApplicationData::LocalSettings();
-		if (navItem == JavaNavItem()) {
+		auto& uiState = ::Citrine::ApplicationData::UIState();
+		auto& tabSelections = uiState.TabSelections();
 
-			settings.LandingPage("Java");
+		if (tag == L"Java") {
+
+			tabSelections.insert_or_assign("MainWindow", "Java");
 			frame.Navigate(winrt::xaml_typename<Citrine::MinecraftJavaPage>(), nullptr, transitionInfo);
 		}
-		else if (navItem == BedrockNavItem()) {
+		else if (tag == L"Bedrock") {
 
-			settings.LandingPage("Bedrock");
+			tabSelections.insert_or_assign("MainWindow", "Bedrock");
 			frame.Navigate(winrt::xaml_typename<Citrine::MinecraftBedrockPage>(), nullptr, transitionInfo);
 		}
 		else {

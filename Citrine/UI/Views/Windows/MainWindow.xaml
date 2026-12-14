@@ -94,12 +94,12 @@
             </NavigationView.Resources>
 
             <NavigationView.MenuItems>
-                <NavigationViewItem x:Name="JavaNavItem" Content="Java" IsEnabled="False">
+                <NavigationViewItem Content="Java" Tag="Java" IsEnabled="False">
                     <NavigationViewItem.Icon>
                         <ImageIcon Source="{StaticResource MinecraftJavaIcon}" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
-                <NavigationViewItem x:Name="BedrockNavItem" Content="Bedrock">
+                <NavigationViewItem Content="Bedrock" Tag="Bedrock">
                 <NavigationViewItem.Icon>
                         <ImageIcon Source="{StaticResource MinecraftBedrockIcon}" />
                     </NavigationViewItem.Icon>

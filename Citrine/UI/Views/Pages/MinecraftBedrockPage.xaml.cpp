@@ -4,10 +4,13 @@
 #include "MinecraftBedrockPage.g.cpp"
 #endif
 
+#include "ApplicationData.h"
+
 #include "UI/Navigation/NavigationContext.h"
 
 namespace winrt {
 
+	using namespace Windows::Foundation;
 	using namespace Microsoft::UI::Xaml;
 	using namespace Microsoft::UI::Xaml::Controls;
 }
@@ -35,7 +38,33 @@ namespace winrt::Citrine::implementation
 		navMap.try_emplace(L"Imports", frame, winrt::xaml_typename<Citrine::MinecraftBedrockImportsPage>());
 
 		auto navView = NavView();
-		navView.SelectedItem(navView.MenuItems().GetAt(0));
+		auto navItems = navView.MenuItems();
+		auto selectedNavItem = winrt::IInspectable{ nullptr };
+
+		auto& uiState = ::Citrine::ApplicationData::UIState();
+		auto& tabSelections = uiState.TabSelections();
+
+		if (auto it = tabSelections.find("MinecraftBedrockPage"); it != tabSelections.end()) {
+
+			auto selected = winrt::to_hstring(it->second);
+			for (auto const& item : navItems) {
+
+				auto navItem = item.as<winrt::NavigationViewItem>();
+				auto tag = winrt::unbox_value<winrt::hstring>(navItem.Tag());
+
+				if (tag == selected) {
+
+					selectedNavItem = std::move(navItem);
+					break;
+				}
+			}
+		}
+
+		if (!selectedNavItem) {
+
+			selectedNavItem = navItems.GetAt(0);
+		}
+		navView.SelectedItem(selectedNavItem);
 	}
 
 	auto MinecraftBedrockPage::ViewModel() const noexcept -> Citrine::MinecraftBedrockViewModel {
@@ -48,12 +77,17 @@ namespace winrt::Citrine::implementation
 		auto navItem = args.SelectedItem().as<winrt::NavigationViewItem>();
 		auto tag = winrt::unbox_value<winrt::hstring>(navItem.Tag());
 
+		auto& uiState = ::Citrine::ApplicationData::UIState();
+		auto& tabSelections = uiState.TabSelections();
+
 		auto it = navMap.find(tag);
 		if (it != navMap.end()) {
 
 			auto context = winrt::get_self<implementation::NavigationContext>(it->second);
 			context->MakeActive(args.RecommendedNavigationTransitionInfo());
 			activePage = Frame().Content().try_as<winrt::Page>();
+
+			tabSelections.insert_or_assign("MinecraftBedrockPage", winrt::to_string(tag));
 
 			auto actualSize = ActualSize();
 			OnSizeChanged(actualSize.x, actualSize.y);
