@@ -2179,19 +2179,8 @@ namespace {
 			}
 
 			auto manifestPath = gameDirectory / "AppxManifest.xml";
-			if (gamePackage->Platform == GamePlatform::WindowsGDK) {
-
-				auto opts = std::filesystem::copy_options::skip_existing;
-				auto ec = std::error_code{};
-
-				if (std::filesystem::copy_file(manifestPath, gameDirectory / L"AppxManifest_Original.xml", opts, ec); ec) {
-
-					Logger::Error("Registering game package {} failed: package manifest backup creation failed ({})", *gamePackage, ec.value());
-					co_return false;
-				}
-			}
-
 			auto packageFamilyName = std::string{};
+
 			{
 				auto manifest = Windows::MsixManifest::OpenFromFile(File{ manifestPath, FileMode::OpenExisting, FileAccess::ReadWrite });
 				if (!manifest) {
@@ -2200,7 +2189,16 @@ namespace {
 					co_return false;
 				}
 
-				if (gamePackage->Platform == GamePlatform::WindowsGDK) {
+				if (gamePackage->Platform == GamePlatform::WindowsGDK && manifest->CustomInstallExtension()) {
+
+					auto opts = std::filesystem::copy_options::skip_existing;
+					auto ec = std::error_code{};
+
+					if (std::filesystem::copy_file(manifestPath, gameDirectory / L"AppxManifest_Original.xml", opts, ec); ec) {
+
+						Logger::Error("Registering game package {} failed: package manifest backup creation failed ({})", *gamePackage, ec.value());
+						co_return false;
+					}
 
 					manifest->RemoveCustomInstallExtension();
 					if (!manifest->SaveToFile()) {
