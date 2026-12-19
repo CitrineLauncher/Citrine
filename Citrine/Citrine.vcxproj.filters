@@ -14,9 +14,6 @@
     <ClCompile Include="Services\MinecraftBedrockGameManager.cpp" />
     <ClCompile Include="ApplicationMutex.cpp" />
     <ClCompile Include="UI\Views\MinecraftBedrockGamePackageViewBase.cpp" />
-    <ClCompile Include="Services\ServiceImplBase.cpp" />
-    <ClCompile Include="Services\ServiceActionHandler.cpp" />
-    <ClCompile Include="Services\ServiceActionRunner.cpp" />
     <ClCompile Include="Services\PackageInstallationService.cpp" />
     <ClCompile Include="Services\NetworkInfoService.cpp" />
     <ClCompile Include="Services\UpdateChecker.cpp" />
@@ -39,9 +36,6 @@
     <ClInclude Include="ApplicationMutex.h" />
     <ClInclude Include="UI\Views\MinecraftBedrockGamePackageViewBase.h" />
     <ClInclude Include="Collections\ItemFilter.h" />
-    <ClInclude Include="Services\ServiceImplBase.h" />
-    <ClInclude Include="Services\ServiceActionHandler.h" />
-    <ClInclude Include="Services\ServiceActionRunner.h" />
     <ClInclude Include="Services\PackageInstallationService.h" />
     <ClInclude Include="Services\NetworkInfoService.h" />
     <ClInclude Include="Services\UpdateChecker.h" />

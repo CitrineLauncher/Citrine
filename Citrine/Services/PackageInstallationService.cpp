@@ -1,7 +1,7 @@
 #include "pch.h"
 #include "PackageInstallationService.h"
 
-#include "ServiceImplBase.h"
+#include "Core/Service/ServiceImplBase.h"
 
 #include "Core/Logging/Logger.h"
 #include "Core/Util/Ascii.h"

@@ -158,9 +158,6 @@
     </ClInclude>
     <ClInclude Include="Services\NetworkInfoService.h" />
     <ClInclude Include="Services\PackageInstallationService.h" />
-    <ClInclude Include="Services\ServiceActionRunner.h" />
-    <ClInclude Include="Services\ServiceActionHandler.h" />
-    <ClInclude Include="Services\ServiceImplBase.h" />
     <ClInclude Include="Services\UpdateChecker.h" />
     <ClInclude Include="Models\MinecraftBedrockGameInfo.h">
       <DependentUpon>Models\MinecraftBedrockGameInfo.idl</DependentUpon>
@@ -441,9 +438,6 @@
     </ClCompile>
     <ClCompile Include="Services\NetworkInfoService.cpp" />
     <ClCompile Include="Services\PackageInstallationService.cpp" />
-    <ClCompile Include="Services\ServiceActionRunner.cpp" />
-    <ClCompile Include="Services\ServiceActionHandler.cpp" />
-    <ClCompile Include="Services\ServiceImplBase.cpp" />
     <ClCompile Include="Services\UpdateChecker.cpp" />
     <ClCompile Include="Models\MinecraftBedrockGameInfo.cpp">
       <DependentUpon>Models\MinecraftBedrockGameInfo.idl</DependentUpon>
