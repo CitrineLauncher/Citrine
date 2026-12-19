@@ -48,7 +48,7 @@ namespace Citrine::Windows {
 		auto OSPackageDependencies() const noexcept -> std::vector<MsixOSPackageDependency> const&;
 		auto HostRuntimeDependencies() const noexcept -> std::vector<MsixHostRuntimeDependency> const&;
 
-		auto CustomInstallExtension() const noexcept -> MsixCustomInstallExtension const&;
+		auto CustomInstallExtension() const noexcept -> std::optional<MsixCustomInstallExtension> const&;
 		auto RemoveCustomInstallExtension() -> void;
 
 		auto SaveToFile() -> MsixOperationResult<>;

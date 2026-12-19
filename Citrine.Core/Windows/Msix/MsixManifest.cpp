@@ -68,7 +68,7 @@ namespace Citrine::Windows {
 			return hostRuntimeDependencies;
 		}
 
-		auto CustomInstallExtension() const noexcept -> MsixCustomInstallExtension const& {
+		auto CustomInstallExtension() const noexcept -> std::optional<MsixCustomInstallExtension> const& {
 
 			return customInstallExtension;
 		}
@@ -87,7 +87,7 @@ namespace Citrine::Windows {
 				break;
 			}
 
-			customInstallExtension = {};
+			customInstallExtension.reset();
 		}
 
 		auto SaveToFile() -> MsixOperationResult<> {
@@ -442,25 +442,26 @@ namespace Citrine::Windows {
 				if (!folderAttribute)
 					return MsixError::ParsingFailed;
 
-				customInstallExtension.FileDirectory = folderAttribute.as_string();
-				customInstallExtension.RunAsUser = runAsUserAttribute.as_bool();
+				customInstallExtension.emplace();
+				customInstallExtension->FileDirectory = folderAttribute.as_string();
+				customInstallExtension->RunAsUser = runAsUserAttribute.as_bool();
 
 				for (auto const& actionsElement : customInstallElement) {
 
 					auto elementName = std::string_view{ actionsElement.name() };
 					if (elementName == "desktop6:InstallActions") {
 
-						if (!parseActionsElement(actionsElement, customInstallExtension.InstallActions))
+						if (!parseActionsElement(actionsElement, customInstallExtension->InstallActions))
 							return MsixError::ParsingFailed;
 					}
 					else if (elementName == "desktop6:RepairActions") {
 
-						if (!parseActionsElement(actionsElement, customInstallExtension.RepairActions))
+						if (!parseActionsElement(actionsElement, customInstallExtension->RepairActions))
 							return MsixError::ParsingFailed;
 					}
 					else if (elementName == "desktop6:UninstallActions") {
 
-						if (!parseActionsElement(actionsElement, customInstallExtension.UninstallActions))
+						if (!parseActionsElement(actionsElement, customInstallExtension->UninstallActions))
 							return MsixError::ParsingFailed;
 					}
 				}
@@ -483,7 +484,7 @@ namespace Citrine::Windows {
 		std::vector<MsixPackageDependency> packageDependencies;
 		std::vector<MsixOSPackageDependency> osPackageDependencies;
 		std::vector<MsixHostRuntimeDependency> hostRuntimeDependencies;
-		MsixCustomInstallExtension customInstallExtension;
+		std::optional<MsixCustomInstallExtension> customInstallExtension;
 	};
 
 	auto MsixManifest::ImplDeleter::operator()(Impl* impl) const -> void {
@@ -547,7 +548,7 @@ namespace Citrine::Windows {
 		return impl->HostRuntimeDependencies();
 	}
 
-	auto MsixManifest::CustomInstallExtension() const noexcept -> MsixCustomInstallExtension const& {
+	auto MsixManifest::CustomInstallExtension() const noexcept -> std::optional<MsixCustomInstallExtension> const& {
 
 		return impl->CustomInstallExtension();
 	}
