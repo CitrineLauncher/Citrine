@@ -42,6 +42,13 @@ namespace {
 
 	using winrt::Citrine::WindowsDeveloperModeStatus;
 
+	auto GetAddPackageOptions() -> winrt::AddPackageOptions {
+#
+		auto opts = winrt::AddPackageOptions{};
+		opts.DeferRegistrationWhenPackagesAreInUse(true);
+		return opts;
+	}
+
 	class PackageInstallationServiceInternal : ServiceImplBase {
 	public:
 
@@ -262,7 +269,7 @@ namespace {
 				auto& url = args.Url;
 				auto packageManager = winrt::PackageManager{};
 
-				auto addPackageOpts = winrt::AddPackageOptions{};
+				auto addPackageOpts = GetAddPackageOptions();
 				auto deploymentOperation = packageManager.AddPackageByUriAsync(winrt::Uri{ winrt::to_hstring(url.RawUrl()) }, addPackageOpts);
 
 				auto result = co_await deploymentOperation;
@@ -662,7 +669,7 @@ namespace {
 				}
 				url = std::move(*urlResult);
 
-				auto addPackageOpts = winrt::AddPackageOptions{};
+				auto addPackageOpts = GetAddPackageOptions();
 				auto deploymentOperation = packageManager.AddPackageByUriAsync(winrt::Uri{ winrt::to_hstring(url.RawUrl()) }, addPackageOpts);
 
 				auto result = co_await deploymentOperation;
