@@ -25,7 +25,7 @@ namespace winrt {
     using namespace Microsoft::UI::Xaml::Settings;
 }
 
-auto __stdcall wWinMain(HINSTANCE, HINSTANCE, PWSTR, int) -> int {
+auto wWinMain(::HINSTANCE, ::HINSTANCE, ::PWSTR, int) -> int {
 
     auto args = std::span<wchar_t*>{ __wargv, static_cast<std::size_t>(__argc) };
     if (args.size() == 3 && std::wstring_view{ args[1] } == L"RunServiceAction") {
