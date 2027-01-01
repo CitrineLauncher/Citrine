@@ -172,7 +172,15 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="ApiImpl.h" />
+    <ClInclude Include="Common.h" />
     <ClInclude Include="pch.h" />
+    <ClInclude Include="Services\IService.h" />
+    <ClInclude Include="Services\ServiceHooks.h" />
+    <ClInclude Include="Services\ServiceImpl.h" />
+    <ClInclude Include="XGameActivation.h" />
+    <ClInclude Include="XGameInvite.h" />
+    <ClInclude Include="XGameProtocol.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
@@ -181,6 +189,7 @@
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">Create</PrecompiledHeader>
       <PrecompiledHeader Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">Create</PrecompiledHeader>
     </ClCompile>
+    <ClCompile Include="Services\ServiceHooks.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ResourceCompile Include="XGameRuntimeShim.rc" />
