@@ -181,6 +181,7 @@
     <ClInclude Include="XGameActivation.h" />
     <ClInclude Include="XGameInvite.h" />
     <ClInclude Include="XGameProtocol.h" />
+    <ClInclude Include="XThreading.h" />
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">

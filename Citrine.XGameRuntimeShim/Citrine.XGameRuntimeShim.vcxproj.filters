@@ -42,6 +42,9 @@
     <ClInclude Include="ApiImpl.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="XThreading.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">
