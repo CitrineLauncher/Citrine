@@ -9,7 +9,7 @@
 
 using namespace Citrine;
 
-namespace{
+namespace {
 
 	using VTableEntry = auto(*)(void*, ...) -> ::HRESULT;
 
