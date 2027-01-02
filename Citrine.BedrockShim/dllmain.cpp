@@ -5,6 +5,8 @@
 #include "Core/Util/Ascii.h"
 #include "Minecraft/Bedrock/GameConfig.h"
 
+#include "GameActivationInterop.h"
+
 #include <string_view>
 #include <filesystem>
 #include <atomic>
@@ -14,6 +16,7 @@
 #include <wil/stl.h>
 #include <wil/resource.h>
 #include <wil/win32_helpers.h>
+#include <wil/com.h>
 
 using namespace Citrine;
 using namespace Minecraft::Bedrock;
@@ -44,6 +47,7 @@ namespace {
     auto modLoaderStatus = std::atomic<ModLoaderStatus>{};
     auto modsLoadDelay = std::chrono::milliseconds{};
     auto getMessageHook = ::HHOOK{};
+    auto cbtHook = ::HHOOK{};
 
     auto IsHiddenDirectoryEntry(std::filesystem::directory_entry const& entry) -> bool {
 
@@ -129,6 +133,32 @@ namespace {
         ::getMessageHook = ::SetWindowsHookExW(WH_GETMESSAGE, hookProc, nullptr, GetCurrentThreadId());
     }
     catch (std::filesystem::filesystem_error const&) {}
+
+    auto InstallWindowCreationObserver() -> void {
+
+        constexpr auto hookProc = [](int code, ::WPARAM wParam, ::LPARAM lParam) static -> ::LRESULT {
+
+            if (code == HCBT_CREATEWND) {
+
+                auto buffer = TrivialArray<wchar_t, MAX_PATH>{};
+
+                auto hwnd = reinterpret_cast<::HWND>(wParam);
+                auto className = std::wstring_view{ buffer.data(), static_cast<std::size_t>(::GetClassNameW(hwnd, buffer.data(), int{ buffer.size() })) };
+
+                if (className == L"Bedrock") {
+
+                    auto interop = wil::CoCreateInstanceNoThrow<IGameActivationInterop>(CLSID_GameActivationInterop, ::CLSCTX_INPROC_SERVER);
+                    if (interop)
+                        interop->SetGameWindow(hwnd);
+
+                    ::UnhookWindowsHookEx(::cbtHook);
+                }
+            }
+            return ::CallNextHookEx(nullptr, code, wParam, lParam);
+        };
+
+        ::cbtHook = ::SetWindowsHookExW(WH_CBT, hookProc, nullptr, GetCurrentThreadId());
+    }
 }
 
 #pragma comment(linker, "/export:__CxxFrameHandler4=$CxxFrameHandler4")
@@ -189,6 +219,9 @@ auto APIENTRY DllMain(HMODULE currentModule, DWORD reason, LPVOID reserved) -> B
         cxxFrameHandler4 = reinterpret_cast<ExceptionHandlerT>(GetProcAddress(module, "__CxxFrameHandler4"));
         if (!cxxFrameHandler4)
             return FALSE;
+
+        ::LoadLibraryW(L"xgameruntime.dll");
+        InstallWindowCreationObserver();
 
         if (modLoaderEnabled)
             InitializeModLoader(currentLocation / L"Mods", gameConfig->ModsLoadDelay);

@@ -45,6 +45,9 @@
     <ClInclude Include="XThreading.h">
       <Filter>Header Files</Filter>
     </ClInclude>
+    <ClInclude Include="GameActivationInterop.h">
+      <Filter>Header Files</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="pch.cpp">

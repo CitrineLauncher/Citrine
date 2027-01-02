@@ -172,6 +172,8 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClInclude Include="Common.h" />
+    <ClInclude Include="GameActivationInterop.h" />
     <ClInclude Include="pch.h" />
   </ItemGroup>
   <ItemGroup>
